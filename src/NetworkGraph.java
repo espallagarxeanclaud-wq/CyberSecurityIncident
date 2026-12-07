@@ -9,7 +9,7 @@ public class NetworkGraph {
 
     public void addDevice(String deviceId) {
         if (deviceId == null || deviceId.trim().isEmpty()) {
-            throw new IllegalArgumentException("Device ID cannot be null or empty);
+            throw new IllegalArgumentException("Device ID cannot be null or empty");
         }
 
         String cleanDeviceId = deviceId.trim();
@@ -53,7 +53,7 @@ public class NetworkGraph {
         }
         
         return new ArrayList<>(adjacencyList.get(deviceId.trim()));
-    }p
+    }
 
     public List<String> bFS(String startDevice) {
         List<String> visitedOrder = new ArrayList<>();
