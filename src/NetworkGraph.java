@@ -8,38 +8,71 @@ public class NetworkGraph {
     }
 
     public void addDevice(String deviceId) {
-        adjacencyList.putIfAbsent(deviceId, new ArrayList<>());
+        if (deviceId == null || deviceId.trim().isEmpty()) {
+            throw new IllegalArgumentException("Device ID cannot be null or empty);
+        }
+
+        String cleanDeviceId = deviceId.trim();
+        adjacencyList.putIfAbsent(cleanDeviceId, new ArrayList<>());
     }
 
     public void addConnection(String device1, String device2) {
-        addDevice(device1);
-        addDevice(device2);
+        if (device1 == null || device2 == null) {
+            throw new IllegalArgumentException("Device IDs cannot be null");
+        }
 
-        adjacencyList.get(device1).add(device2);
-        adjacencyList.get(device2).add(device1);
+        String firstDevice = device1.trim();
+        String secondDevice = device2.trim();
+
+        if (firstDevice.isEmpty() || secondDevice.isEmpty()) {
+            throw new IllegalArgumentException("Device IDs cannot be empty");
+        }
+
+        if (firstDevice.equals(secondDevice)) {
+            throw new IllegalArgumentException("A device cannot connect to itself.");
+        }
+        
+        addDevice(firstDevice);
+        addDevice(secondDevice);
+
+        adjacencyList.get(firstDevice).add(secondDevice);
+        adjacencyList.get(secondDevice).add(firstDevice);
+    }
+
+    public boolean hasDevice(String deviceId) {
+        if (deviceId == null) {
+            return false;
+        }
+
+        return adjacencyList.containsKey(deviceId.trim());
     }
 
     public List<String> getConnections(String deviceId) {
-        return adjacencyList.getOrDefault(deviceId, new ArrayList<>());
-    }
+        if (deviceId == null || !adjacencyList.containsKey(deviceId.trim())) {
+            return new ArrayList<>();
+        }
+        
+        return new ArrayList<>(adjacencyList.get(deviceId.trim()));
+    }p
 
     public List<String> bFS(String startDevice) {
         List<String> visitedOrder = new ArrayList<>();
         Queue<String> queue = new LinkedList<>();
         Map<String, Boolean> visited = new HashMap<>();
 
-        if (!adjacencyList.containsKey(startDevice)) {
+        if (startDevice == null || !adjacencyList.containsKey(startDevice.trim())) {
             return visitedOrder;
         }
 
-        queue.add(startDevice);
-        visited.put(startDevice, true);
+        String start = startDevice.trim();
+        queue.add(start);
+        visited.put(start, true);
 
         while (!queue.isEmpty()) {
-            String current = queue.remove();
-            visitedOrder.add(current);
+            String currentDevice = queue.remove();
+            visitedOrder.add(currentDevice);
 
-            for (String neighbor : adjacencyList.get(current)) {
+            for (String neighbor : adjacencyList.get(currentDevice)) {
                 if (!visited.containsKey(neighbor)) {
                     visited.put(neighbor, true);
                     queue.add(neighbor);
@@ -53,18 +86,22 @@ public class NetworkGraph {
     public List<String> dFS(String startDevice) {
         List<String> visitedOrder = new ArrayList<>();
         Map<String, Boolean> visited = new HashMap<>();
-
-        dFSHelper(startDevice, visited, visitedOrder);
+        
+        if (startDevice == null || !adjacencyList.containsKey(startDevice.trim())) {
+            return visitedOrder;
+        }
+        
+        dFSHelper(startDevice.trim(), visited, visitedOrder);
 
         return visitedOrder;
     }
 
-    public void dFSHelper(
+    private void dFSHelper(
             String currentDevice,
             Map<String, Boolean> visited,
             List<String> visitedOrder
     ) {
-        if (!adjacencyList.containsKey(currentDevice) || visited.containsKey(currentDevice)) {
+        if (visited.containsKey(currentDevice)) {
             return;
         }
 
