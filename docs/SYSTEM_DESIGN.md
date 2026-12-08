@@ -1,11 +1,12 @@
 # Cybersecurity Incident and Network Investigation Tracker
+
 ## System Design Documentation
 
 ### 1. System Overview
 
-The Cybersecurity Incident Tracker and Network Investigation Tracker is a Java-based application designed to monitor network devices, manage security alerts, and track cybersecurity incidents.
+The Cybersecurity Incident and Network Investigation Tracker is a Java-based application designed to monitor network devices, manage security alerts, prioritize investigation, and track cybersecurity incidents.
 
-The system uses custom and Java data structures to organize information, analyze network connections, prioritized alerts, and support incident investigation.
+The system uses custom and Java data structures to organize information, analyze network connections, prioritize alerts, and support incident investigation.
 
 The application is divided into three main areas:
 
@@ -19,50 +20,53 @@ The system integrates these components through a main menu in `Main.java`.
 
 The system is divided into three main modules. Each team member is responsible for specific components.
 
-#### Member 1 – Network Management
+#### Member 1 — Network Management
 
-- `Device.java` – Represents network devices such as workstations, routers, servers, and databases.
-- `NetworkGraph.java` – Store devices and connections; implements BFS, DFS, and connected-device analysis.
-- `NetworkGraphTest.java` – Tests device registration, connections, BFS, DFS, and invalid devices, and duplicate devices.
-- `SYSTEM_DESIGN.md` – Creates the first system and class diagram; all members review and improve it.
-- `.gitignore` – Prevents compiled and unnecessary files from being uploaded.
+| File | Responsibility |
+|---|---|
+| `Device.java` | Represents network devices such as workstations, routers, servers, and databases |
+| `NetworkGraph.java` | Stores devices and connections; implements BFS, DFS, and connected-device analysis |
+| `NetworkGraphTest.java` | Tests device registration, connections, BFS, DFS, invalid devices, and duplicate devices |
+| `SYSTEM_DESIGN.md` | Creates the first system and class diagram; all members review and improve it |
+| `.gitignore` | Prevents compiled and unnecessary files from being uploaded |
 
-#### Member 2 – Alert Management
+#### Member 2 — Alert Management
 
-- `Alert.java` – Represents and validates security alerts.
-- `CustomQueue.java` – Stores incoming alerts using the First-In, First-Out (FIFO) principle.
-- `CustomStack.java` – Tracks investigation actions and supports undo operations.
-- `MinHeap.java` – Prioritizes alerts based on their severity or priority.
-- `GreedyAlertSelector.java` – Selects the next alert for investigation using a greedy approach.
-- `Main.java` – Integrates the system components through the main application menu.
+| File | Responsibility |
+|---|---|
+| `Alert.java` | Represents and validates security alerts |
+| `CustomQueue.java` | Stores incoming alerts using the First-In, First-Out principle |
+| `CustomStack.java` | Tracks investigation actions and supports undo operations |
+| `MinHeap.java` | Prioritizes alerts based on severity or priority |
+| `GreedyAlertSelector.java` | Selects the next alert for investigation using a greedy approach |
+| `Main.java` | Integrates the system components through the main application menu |
 
-#### Member 3 – Incident Management
+#### Member 3 — Incident Management
 
-- `Incident.java` – Represents cybersecurity incidents.
-- `CustomLinkedList.java` – Stores incident timeline events in chronological order.
-- `BinarySearchTree.java` – Stores incidents by incident ID and supports efficient searching.
-- `SortAlgorithms.java` – Implements Bubble, Selection, Insertion, Merge, and Quick Sort.
-- `SearchAlgorithms.java` – Implements Sequential Search, iterative Binary Search, and recursive Binary Search.
-- `COMPLEXITY_AND_BENCHMARK_REPORT.md` – Leads the Big-O report and benchmark testing.
-- `README.md` – Creates the first version with compile, run, and test instructions.
+| File | Responsibility |
+|---|---|
+| `Incident.java` | Represents cybersecurity incidents |
+| `CustomLinkedList.java` | Stores incident timeline events in chronological order |
+| `BinarySearchTree.java` | Stores incidents by incident ID and supports efficient searching |
+| `SortAlgorithms.java` | Implements Bubble, Selection, Insertion, Merge, and Quick Sort |
+| `SearchAlgorithms.java` | Implements Sequential Search, iterative Binary Search, and recursive Binary Search |
+| `COMPLEXITY_AND_BENCHMARK_REPORT.md` | Leads the Big-O report and benchmark testing |
+| `README.md` | Creates the first version with compile, run, and test instructions |
 
 ### 3. System Workflow
 
-The Cybersecurity Incident Tracker follows a sequence of operations:
+The Cybersecurity Incident Tracker follows this sequence of operations:
 
 1. **Network Setup:** Network devices are registered and their connections are stored in the `NetworkGraph`.
 2. **Alert Generation:** Security alerts are received and added to the `CustomQueue`.
 3. **Alert Prioritization:** The `MinHeap` and `GreedyAlertSelector` determine which alerts should be investigated first.
 4. **Investigation:** Investigation actions are recorded using the `CustomStack`, allowing previous actions to be undone.
 5. **Incident Management:** Identified security incidents are recorded and organized using the incident management components.
-6. **System Integration:** `Main.java` connects the different modules and allows users to interact with the system through a menu.
+6. **System Integration:** `Main.java` connects the modules and allows users to interact with the system through a menu.
 
-The `NetworkGraph` supports BFS and DFS traversal to examine connected devices and help identify potentially affected parts of the network.
-
+The `NetworkGraph` supports BFS and DFS traversal to examine connected devices and identify potentially affected parts of the network.
 
 ### 4. System Architecture Diagram
-
-The following diagram illustrates how the three main modules interact within the Cybersecurity Incident Tracker.
 
 ```mermaid
 flowchart TD
@@ -90,6 +94,7 @@ flowchart TD
 ```
 
 ### 5. Data Structure Choices
+
 | Requirement | Data Structure / Algorithm | Reason |
 |---|---|---|
 | Store network devices and connections | Graph using adjacency list | Efficiently represents device relationships |
@@ -104,6 +109,7 @@ flowchart TD
 | Search alert records | Sequential Search, iterative Binary Search, recursive Binary Search | Required comparison of search algorithms |
 
 ### 6. Class Diagram
+
 ```mermaid
 classDiagram
     class Device {
@@ -157,7 +163,7 @@ Each device is stored as a key in a `HashMap`. Each device has a list of directl
 
 Connections are undirected. If `Router1` connects to `Server1`, then `Server1` also connects to `Router1`.
 
-### Example Network
+#### Example Network
 
 ```text
 Router1 -- Server1
@@ -165,7 +171,7 @@ Router1 -- Workstation1
 Server1 -- Firewall1
 ```
 
-### Adjacency List
+#### Adjacency List
 
 ```text
 Router1 -> [Server1, Workstation1]
@@ -174,7 +180,7 @@ Workstation1 -> [Router1]
 Firewall1 -> [Server1]
 ```
 
-### Breadth-First Search
+#### Breadth-First Search
 
 BFS starts at a source device and visits all directly connected devices before moving to devices farther away.
 
@@ -184,9 +190,11 @@ Starting from `Router1`:
 Router1 -> Server1 -> Workstation1 -> Firewall1
 ```
 
-BFS is useful for identifying all devices reachable from an affected device and finding the shortest number of connections in unweighted network.
+BFS is useful for identifying all devices reachable from an affected device and finding the shortest number of connections in an unweighted network.
 
-### Depth-First Search
+#### Depth-First Search
+
+DFS starts at a source device and follows one path as deeply as possible before returning to explore other paths.
 
 Starting from `Router1`:
 
@@ -196,7 +204,7 @@ Router1 -> Server1 -> Firewall1 -> Workstation1
 
 DFS is useful for exploring possible paths through the network.
 
-### Affected-Device Analysis
+#### Affected-Device Analysis
 
 If an incident affects `Router1`, BFS identifies all devices reachable from `Router1`:
 
@@ -209,7 +217,7 @@ Firewall1
 
 This helps investigators determine which devices may be affected by a security incident.
 
-### Big-O Complexity
+### 8. Big-O Complexity
 
 Let:
 
@@ -325,14 +333,14 @@ The system is designed around the following principles:
 - **Data Structure Application:** Each module uses appropriate data structures to organize and process information.
 - **Algorithm Efficiency:** Searching, sorting, traversal, and alert prioritization algorithms improve system operations.
 - **Data Validation:** Input data is checked to prevent invalid or duplicate records.
+- **Integration:** All modules work together through the main application menu.
 - **Testability:** Each component has tests for normal, boundary, and invalid cases.
-- **Documentation:** Big-O analysis, benchmark results, and contribution logs are maintained in the repository. 
+- **Documentation:** Big-O analysis, benchmark results, and contribution logs are maintained in the repository.
 
 ### 13. Conclusion
 
-The Cybersecurity Incident Tracker combines custom different data structures, graph traversal, sorting, searching, and greedy decision-making to support network monitoring, security alert management, and incident tracking.
+The Cybersecurity Incident Tracker combines custom data structures, graph traversal, sorting, searching, and greedy decision-making to support network monitoring, security alert management, and incident tracking.
 
-Member 1 implements the network graph, Device model, BFS, DFS, connected-device analysis, tests, and system design documentation. Member 2 implements alert management, queue, stack, heap, greedy selection, and integration. Member 3 implements incident management, linked list, BST, sorting, sorting, searching, and benchmarking.
+Member 1 implements the network graph, Device model, BFS, DFS, connected-device analysis, tests, and system design documentation. Member 2 implements alert management, queue, stack, heap, greedy selection, and integration. Member 3 implements incident management, linked list, BST, sorting, searching, and benchmarking.
 
 The team will integrate all modules through `Main.java`, test the complete application, document complexity and benchmark results, and demonstrate the system using a complete cybersecurity incident scenario.
-
