@@ -8,7 +8,7 @@
 .idea/
 *.iml
 
-#Build output
+# Build output
 out/
 target/
 build/
