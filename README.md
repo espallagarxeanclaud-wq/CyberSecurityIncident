@@ -67,7 +67,3 @@ CyberSecurityIncident/
 ## Development Branch
 
 `feature/incident-search-sort`
-
-## Project Status
-
-The module is currently under development. Implementation details, testing results, and performance information will be updated as development progresses.
