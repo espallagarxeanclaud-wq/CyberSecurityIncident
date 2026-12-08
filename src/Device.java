@@ -5,7 +5,7 @@ public class Device {
 
     public Device(String deviceId, String deviceType, String ipAddress) {
         setDeviceId(deviceId);
-        setDeviceIdType(deviceType);
+        setDeviceType(deviceType);
         setIpAddress(ipAddress);
     }
 
@@ -42,7 +42,7 @@ public class Device {
             throw new IllegalArgumentException("IP address cannot be null or empty.");
         }
 
-        this.deviceId = deviceId.trim();
+        this.ipAdress = ipAddress.trim();
     }
 
     @Override
