@@ -109,7 +109,7 @@ public class CustomLinkedList {
     @Override
     public String toString() {
         if (head == null) {
-            return "No timeline events found.");
+            return "No timeline events found.";
         }
 
         StringBuilder result = new StringBuilder();

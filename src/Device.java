@@ -42,7 +42,7 @@ public class Device {
             throw new IllegalArgumentException("IP address cannot be null or empty.");
         }
 
-        this.ipAdress = ipAddress.trim();
+        this.ipAddress = ipAddress.trim();
     }
 
     @Override

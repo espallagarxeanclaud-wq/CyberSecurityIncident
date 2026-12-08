@@ -1,75 +1,77 @@
-import java.util.*;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.Queue;
 
 public class NetworkGraph {
-    private Map<String, List<String>> adjacencyList;
 
-    public NetworkGraph() {
-        adjacencyList = new HashMap<>();
-    }
+    private final Map<String, List<String>> adjacencyList = new HashMap<>();
 
     public void addDevice(String deviceId) {
         if (deviceId == null || deviceId.trim().isEmpty()) {
-            throw new IllegalArgumentException("Device ID cannot be null or empty");
+            throw new IllegalArgumentException("Device ID cannot be empty.");
         }
 
-        String cleanDeviceId = deviceId.trim();
-        adjacencyList.putIfAbsent(cleanDeviceId, new ArrayList<>());
+        String id = deviceId.trim();
+
+        if (!adjacencyList.containsKey(id)) {
+            adjacencyList.put(id, new ArrayList<>());
+        }
     }
 
-    public void addConnection(String device1, String device2) {
-        if (device1 == null || device2 == null) {
-            throw new IllegalArgumentException("Device IDs cannot be null");
+    public void addConnection(String first, String second) {
+        if (!hasDevice(first) || !hasDevice(second)) {
+            throw new IllegalArgumentException("Both devices must exist.");
         }
 
-        String firstDevice = device1.trim();
-        String secondDevice = device2.trim();
+        first = first.trim();
+        second = second.trim();
 
-        if (firstDevice.isEmpty() || secondDevice.isEmpty()) {
-            throw new IllegalArgumentException("Device IDs cannot be empty");
-        }
-
-        if (firstDevice.equals(secondDevice)) {
+        if (first.equals(second)) {
             throw new IllegalArgumentException("A device cannot connect to itself.");
         }
-        
-        addDevice(firstDevice);
-        addDevice(secondDevice);
 
-        adjacencyList.get(firstDevice).add(secondDevice);
-        adjacencyList.get(secondDevice).add(firstDevice);
+        if (!adjacencyList.get(first).contains(second)) {
+            adjacencyList.get(first).add(second);
+        }
+
+        if (!adjacencyList.get(second).contains(first)) {
+            adjacencyList.get(second).add(first);
+        }
     }
 
     public boolean hasDevice(String deviceId) {
-        if (deviceId == null) {
-            return false;
-        }
-
-        return adjacencyList.containsKey(deviceId.trim());
+        return deviceId != null
+                && adjacencyList.containsKey(deviceId.trim());
     }
 
     public List<String> getConnections(String deviceId) {
-        if (deviceId == null || !adjacencyList.containsKey(deviceId.trim())) {
+        if (!hasDevice(deviceId)) {
             return new ArrayList<>();
         }
-        
+
         return new ArrayList<>(adjacencyList.get(deviceId.trim()));
     }
 
     public List<String> breadthFirstSearch(String startDevice) {
         List<String> visitedOrder = new ArrayList<>();
-        Queue<String> queue = new LinkedList<>();
         Map<String, Boolean> visited = new HashMap<>();
+        Queue<String> queue = new LinkedList<>();
 
-        if (startDevice == null || !adjacencyList.containsKey(startDevice.trim())) {
+        if (!hasDevice(startDevice)) {
             return visitedOrder;
         }
 
         String start = startDevice.trim();
-        queue.add(start);
+
         visited.put(start, true);
+        queue.add(start);
 
         while (!queue.isEmpty()) {
-            String currentDevice = queue.remove();
+            String currentDevice = queue.poll();
             visitedOrder.add(currentDevice);
 
             for (String neighbor : adjacencyList.get(currentDevice)) {
@@ -86,12 +88,16 @@ public class NetworkGraph {
     public List<String> depthFirstSearch(String startDevice) {
         List<String> visitedOrder = new ArrayList<>();
         Map<String, Boolean> visited = new HashMap<>();
-        
-        if (startDevice == null || !adjacencyList.containsKey(startDevice.trim())) {
+
+        if (!hasDevice(startDevice)) {
             return visitedOrder;
         }
-        
-        depthFirstSearchHelper(startDevice.trim(), visited, visitedOrder);
+
+        depthFirstSearchHelper(
+                startDevice.trim(),
+                visited,
+                visitedOrder
+        );
 
         return visitedOrder;
     }
@@ -109,8 +115,7 @@ public class NetworkGraph {
         visitedOrder.add(currentDevice);
 
         for (String neighbor : adjacencyList.get(currentDevice)) {
-            dFSHelper(neighbor, visited, visitedOrder);
+            depthFirstSearchHelper(neighbor, visited, visitedOrder);
         }
     }
 }
-
