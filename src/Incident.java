@@ -1,113 +1,96 @@
-import java.util.ArrayList;
-import java.util.Scanner;
-
 public class Incident {
-    Scanner sc = new Scanner(System.in);
-    ArrayList<String[]> incidents = new ArrayList<>();
+    private String incidentId;
+    private String title;
+    private String status;
+    private int severity;
+    private String assignedAnalyst;
+    private CustomLinkedList timeline;
 
-    public static void main(String[] args) {
-
-        int choice;
-
-        do {
-            System.out.println("\n===== INCIDENT MANAGEMENT SYSTEM =====");
-            System.out.println("1. Create Incident");
-            System.out.println("2. View Incidents");
-            System.out.println("3. Update Incident");
-            System.out.println("4. Exit");
-            System.out.print("Enter choice: ");
-            choice = sc.nextInt();
-            sc.nextLine();
-
-            switch (choice) {
-                case 1:
-                    createIncident();
-                    break;
-                case 2:
-                    viewIncidents();
-                    break;
-                case 3:
-                    updateIncident();
-                    break;
-                case 4:
-                    System.out.println("Exiting system...");
-                    break;
-                default:
-                    System.out.println("Invalid choice!");
-            }
-
-        } while (choice != 4);
+    public Incident(String incidentId, String title, String status, 
+                    int severity, String assignedAnalyst) {
+        setIncidentId(incidentId);
+        setTitle(title);
+        setStatus(status);
+        setSeverity(severity);
+        setAssignedAnalyst(assignedAnalyst);
+        this.timeline = new CustomLinkedList();
     }
 
-    static void createIncident() {
-
-        String[] incident = new String[6];
-
-        System.out.print("Enter Incident ID: ");
-        incident[0] = sc.nextLine();
-
-        System.out.print("Enter Incident Title: ");
-        incident[1] = sc.nextLine();
-
-        System.out.print("Enter Status: ");
-        incident[2] = sc.nextLine();
-
-        System.out.print("Enter Severity: ");
-        incident[3] = sc.nextLine();
-
-        System.out.print("Enter Assigned Analyst: ");
-        incident[4] = sc.nextLine();
-
-        System.out.print("Enter Timeline: ");
-        incident[5] = sc.nextLine();
-
-        incidents.add(incident);
-
-        System.out.println("Incident created successfully!");
+    public String getIncidentId() {
+        return incidentId;
     }
 
-    static void viewIncidents() {
-
-        if (incidents.isEmpty()) {
-            System.out.println("No incident records found.");
-            return;
-        }
-
-        for (String[] incident : incidents) {
-            System.out.println("\nIncident ID: " + incident[0]);
-            System.out.println("Title: " + incident[1]);
-            System.out.println("Status: " + incident[2]);
-            System.out.println("Severity: " + incident[3]);
-            System.out.println("Analyst: " + incident[4]);
-            System.out.println("Timeline: " + incident[5]);
-        }
+    public String getTitle() {
+        return title;
     }
 
-    static void updateIncident() {
+    public String getStatus() {
+        return status;
+    }
 
-        System.out.print("Enter Incident ID to update: ");
-        String id = sc.nextLine();
+    public int getSeverity() {
+        return severity;
+    }
 
-        for (String[] incident : incidents) {
-            if (incident[0].equals(id)) {
+    public String getAssignedAnalyst() {
+        return assignedAnalyst;
+    }
 
-                System.out.print("Enter New Status: ");
-                incident[2] = sc.nextLine();
+    public CustomLinkedList getTimeline() {
+        return timeline;
+    }
 
-                System.out.print("Enter New Severity: ");
-                incident[3] = sc.nextLine();
-
-                System.out.print("Enter New Analyst: ");
-                incident[4] = sc.nextLine();
-
-                System.out.print("Enter New Timeline: ");
-                incident[5] = sc.nextLine();
-
-                System.out.println("Incident updated successfully!");
-                return;
-            }
+    public void setIncidentId(String incidentId) {
+        if (incidentId == null || incidentId.trim().isEmpty()) {
+            throw new IllegalArgumentException("Incident ID cannot be null or empty.");   
         }
 
-        System.out.println("Incident not found.");
+        this.incidentId = incidentId.trim();
+    }
+
+    public void setTitle(String title) {
+        if (title == null || title.trim().isEmpty()) {
+            throw new IllegalArgumentException("Incident title cannot be null or empty.");   
+        }
+
+        this.title = title.trim();
+    }
+
+    public void setStatus(String status) {
+        if (status == null || status.trim().isEmpty()) {
+            throw new IllegalArgumentException("Incident status cannot be null or empty.");   
+        }
+
+        this.status = status.trim();
+    }
+
+    public void setSeverity(int severity) {
+        if (severity < 1 || severity > 5) {
+            throw new IllegalArgumentException("Severity must be between 1 and 5.");   
+        }
+
+        this.severity = severity;
+    }
+
+    public void setAssignedAnalyst(String assignedAnalyst) {
+        if (assignedAnalyst == null || assignedAnalyst.trim().isEmpty()) {
+            throw new IllegalArgumentException("Assigned analyst cannot be null or empty.");   
+        }
+
+        this.assignedAnalyst = assignedAnalyst.trim();
+    }
+
+    public void addTimelineEvent(String date, String event) {
+        timeline.addEvent(date, event);  
+    }
+
+    @Override
+    public String toString() {
+        return "Incident ID: " + incidentId + "\n" +
+               "Title: " + title + "\n" +
+               "Status: " + status + "\n" +
+               "Severity: " + severity + "\n" +
+               "Assigned Analyst: " + assignedAnalyst + "\n" +
+               "Timeline:\n" + timeline;
     }
 }
