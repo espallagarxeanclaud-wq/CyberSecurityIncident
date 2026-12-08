@@ -68,8 +68,6 @@ CyberSecurityIncident/
 
 `feature/incident-search-sort`
 
-This branch contains the development work for the Incident Management Module.
-
 ## Project Status
 
 The module is currently under development. Implementation details, testing results, and performance information will be updated as development progresses.
