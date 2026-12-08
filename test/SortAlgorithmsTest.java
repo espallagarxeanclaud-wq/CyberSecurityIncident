@@ -1,53 +1,146 @@
+import java.util.ArrayList;
+import java.util.Arrays;
+
 public class SortAlgorithmsTest {
-
     public static void main(String[] args) {
-        int[][] tests = {
-            {5, 2, 8, 1, 3},
-            {},
-            {4, 2, 4, 1, 2},
-            {9, 8, 7, 6, 5}
-        };
+        testNormalData();
+        testEmptyData();
+        testSingleIncident();
+        testDuplicateSeverity();
+        testReverseSortedData();
 
-        String[] names = {
-            "Normal Data",
-            "Empty Data",
-            "Duplicate Data",
-            "Reverse-Sorted Data"
-        };
+        System.out.println("All SortAlgorithms tests passed.");
+    }
 
-        for (int i = 0; i < tests.length; i++) {
-            System.out.println("\n" + names[i]);
+    private static ArrayList<Incident> createIncidents(int[] severities) {
+        ArrayList<Incident> incidents = new ArrayList<>();
 
-            testSort("Bubble Sort", tests[i], 1);
-            testSort("Selection Sort", tests[i], 2);
-            testSort("Insertion Sort", tests[i], 3);
-            testSort("Merge Sort", tests[i], 4);
-            testSort("Quick Sort", tests[i], 5);
+        for (int i = 0; i < severities.length; i++) {
+            incidents.add(new Incident(
+                    "INC" + (i + 1),
+                    "Incident " + (i + 1),
+                    "Open",
+                    severities[i],
+                    "Analyst"
+            ));
+        }
+
+        return incidents;
+    }
+
+    private static void verifySorted(ArrayList<Incident> incidents, String sortName) {
+        for (int i = 0; i < incidents.size() - 1; i++) {
+            if (incidents.get(i).getSeverity() <
+                    incidents.get(i + 1).getSeverity()) {
+                throw new AssertionError(sortName + " did not sort correctly.");
+            }
         }
     }
 
-    static void testSort(String name, int[] data, int type) {
-        int[] arr = Arrays.copyOf(data, data.length);
+    private static void testNormalData() {
+        ArrayList<Incident> incidents = createIncidents(new int[]{3, 1, 5, 2, 4});
 
-        switch (type) {
-            case 1:
-                SortAlgorithms.bubbleSort(arr);
-                break;
-            case 2:
-                SortAlgorithms.selectionSort(arr);
-                break;
-            case 3:
-                SortAlgorithms.insertionSort(arr);
-                break;
-            case 4:
-                arr = SortAlgorithms.mergeSort(arr);
-                break;
-            case 5:
-                SortAlgorithms.quickSort(arr);
-                break;
+        SortAlgorithms.bubbleSortBySeverity(incidents);
+        verifySorted(incidents, "Bubble Sort");
+
+        incidents = createIncidents(new int[]{3, 1, 5, 2, 4});
+        SortAlgorithms.selectionSortBySeverity(incidents);
+        verifySorted(incidents, "Selection Sort");
+
+        incidents = createIncidents(new int[]{3, 1, 5, 2, 4});
+        SortAlgorithms.insertionSortBySeverity(incidents);
+        verifySorted(incidents, "Insertion Sort");
+
+        incidents = createIncidents(new int[]{3, 1, 5, 2, 4});
+        SortAlgorithms.mergeSortBySeverity(incidents, 0, incidents.size() - 1);
+        verifySorted(incidents, "Merge Sort");
+
+        incidents = createIncidents(new int[]{3, 1, 5, 2, 4});
+        SortAlgorithms.quickSortBySeverity(incidents, 0, incidents.size() - 1);
+        verifySorted(incidents, "Quick Sort");
+
+        System.out.println("PASS: Normal data sorting test.");
+    }
+
+    private static void testEmptyData() {
+        ArrayList<Incident> incidents = createIncidents(new int[]{});
+
+        SortAlgorithms.bubbleSortBySeverity(incidents);
+        SortAlgorithms.selectionSortBySeverity(incidents);
+        SortAlgorithms.insertionSortBySeverity(incidents);
+        SortAlgorithms.mergeSortBySeverity(incidents, 0, incidents.size() - 1);
+        SortAlgorithms.quickSortBySeverity(incidents, 0, incidents.size() - 1);
+
+        if (!incidents.isEmpty()) {
+            throw new AssertionError("Empty incident list should remain empty.");
         }
 
-        System.out.println(name + ": " + Arrays.toString(arr));
+        System.out.println("PASS: Empty data sorting test.");
+    }
+
+    private static void testSingleIncident() {
+        ArrayList<Incident> incidents = createIncidents(new int[]{3});
+
+        SortAlgorithms.bubbleSortBySeverity(incidents);
+        SortAlgorithms.selectionSortBySeverity(incidents);
+        SortAlgorithms.insertionSortBySeverity(incidents);
+        SortAlgorithms.mergeSortBySeverity(incidents, 0, incidents.size() - 1);
+        SortAlgorithms.quickSortBySeverity(incidents, 0, incidents.size() - 1);
+
+        if (incidents.size() != 1) {
+            throw new AssertionError("Single-incident list should remain unchanged.");
+        }
+
+        System.out.println("PASS: Single-incident sorting test.");
+    }
+
+    private static void testDuplicateSeverity() {
+        ArrayList<Incident> incidents = createIncidents(new int[]{4, 2, 4, 1, 2});
+
+        SortAlgorithms.bubbleSortBySeverity(incidents);
+        verifySorted(incidents, "Bubble Sort with duplicates");
+
+        incidents = createIncidents(new int[]{4, 2, 4, 1, 2});
+        SortAlgorithms.selectionSortBySeverity(incidents);
+        verifySorted(incidents, "Selection Sort with duplicates");
+
+        incidents = createIncidents(new int[]{4, 2, 4, 1, 2});
+        SortAlgorithms.insertionSortBySeverity(incidents);
+        verifySorted(incidents, "Insertion Sort with duplicates");
+
+        incidents = createIncidents(new int[]{4, 2, 4, 1, 2});
+        SortAlgorithms.mergeSortBySeverity(incidents, 0, incidents.size() - 1);
+        verifySorted(incidents, "Merge Sort with duplicates");
+
+        incidents = createIncidents(new int[]{4, 2, 4, 1, 2});
+        SortAlgorithms.quickSortBySeverity(incidents, 0, incidents.size() - 1);
+        verifySorted(incidents, "Quick Sort with duplicates");
+
+        System.out.println("PASS: Duplicate-severity sorting test.");
+    }
+
+    private static void testReverseSortedData() {
+        ArrayList<Incident> incidents = createIncidents(new int[]{1, 2, 3, 4, 5});
+
+        SortAlgorithms.bubbleSortBySeverity(incidents);
+        verifySorted(incidents, "Bubble Sort on reverse-sorted data");
+
+        incidents = createIncidents(new int[]{1, 2, 3, 4, 5});
+        SortAlgorithms.selectionSortBySeverity(incidents);
+        verifySorted(incidents, "Selection Sort on reverse-sorted data");
+
+        incidents = createIncidents(new int[]{1, 2, 3, 4, 5});
+        SortAlgorithms.insertionSortBySeverity(incidents);
+        verifySorted(incidents, "Insertion Sort on reverse-sorted data");
+
+        incidents = createIncidents(new int[]{1, 2, 3, 4, 5});
+        SortAlgorithms.mergeSortBySeverity(incidents, 0, incidents.size() - 1);
+        verifySorted(incidents, "Merge Sort on reverse-sorted data");
+
+        incidents = createIncidents(new int[]{1, 2, 3, 4, 5});
+        SortAlgorithms.quickSortBySeverity(incidents, 0, incidents.size() - 1);
+        verifySorted(incidents, "Quick Sort on reverse-sorted data");
+
+        System.out.println("PASS: Reverse-sorted data test.");
     }
 }
-

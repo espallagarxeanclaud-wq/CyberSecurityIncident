@@ -2,46 +2,58 @@
 
 ## Project Overview
 
-The Cybersecurity Incident Tracker is a Java-based application designed to manage network devices, security alerts, and cybersecurity incidents.
+The Cybersecurity Incident Tracker is a Java-based application designed to manage cybersecurity alerts, network devices, and security incidents.
 
-It demonstrates how different data structures and algorithms can be applied to a cybersecurity-related system.
+The project demonstrates the practical application of data structures and algorithms in organizing, processing, searching, and analyzing cybersecurity-related information.
 
-## Main Features
+## Incident Management Module
 
-- **Network Management:** Registers network devices and analyzes their connections using graph traversal.
-- **Alert Management:** Organizes incoming alerts, prioritizes investigations, and tracks investigation actions.
-- **Incident Management:** Records incidents and provides searching and sorting operations.
+This branch focuses on the **Incident Management Module**, developed by Member 3.
 
-## Technologies Used
+Its purpose is to organize recorded security incidents and provide operations for managing, searching, and sorting incident records.
 
-- Java
-- Git and GitHub
-- GitHub Codespaces
+### Main Components
+
+| File | Description |
+|---|---|
+| `Incident.java` | Represents an individual cybersecurity incident. |
+| `CustomLinkedList.java` | Stores and manages incident records using a linked list. |
+| `BinarySearchTree.java` | Organizes incident records for efficient searching. |
+| `SortAlgorithms.java` | Provides sorting operations for incident records. |
+| `SearchAlgorithms.java` | Provides searching operations for incident records. |
+
+### Test Files
+
+- `CustomLinkedListTest.java`
+- `BinarySearchTreeTest.java`
+- `SortAlgorithmsTest.java`
+- `SearchAlgorithmsTest.java`
 
 ## Data Structures and Algorithms
 
-The project uses the following:
+This module demonstrates the use of:
 
-- Graph
-- Queue
-- Stack
-- Min Heap
-- Linked List
-- Binary Search Tree
-- Breadth-First Search (BFS)
-- Depth-First Search (DFS)
-- Greedy Algorithm
-- Searching and Sorting Algorithms
+- Singly Linked List
+- Binary Search Tree (BST)
+- Sorting Algorithms
+- Searching Algorithms
 
 ## Project Structure
 
 ```text
 CyberSecurityIncident/
 ├── src/
+│   ├── Incident.java
+│   ├── CustomLinkedList.java
+│   ├── BinarySearchTree.java
+│   ├── SortAlgorithms.java
+│   └── SearchAlgorithms.java
 ├── test/
-├── docs/
-├── README.md
-└── .gitignore
+│   ├── CustomLinkedListTest.java
+│   ├── BinarySearchTreeTest.java
+│   ├── SortAlgorithmsTest.java
+│   └── SearchAlgorithmsTest.java
+└── docs/
 ```
 
 ## Team Responsibilities
@@ -52,14 +64,6 @@ CyberSecurityIncident/
 | Member 2 | Alert Management |
 | Member 3 | Incident Management |
 
-## Documentation
-
-Additional project documentation can be found in the `docs/` folder:
-
-- `SYSTEM_DESIGN.md`
-- `COMPLEXITY_AND_BENCHMARK_REPORT.md`
-- `CONTRIBUTION_LOG.md`
-
 ## Development Branch
 
-`feature/alert-triage`
+`feature/incident-search-sort`

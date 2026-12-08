@@ -1,85 +1,205 @@
+import java.util.ArrayList;
+
 public class SearchAlgorithmsTest {
+    public static void main(String[] args) {
+        testSequentialSearch();
+        testIterativeBinarySearch();
+        testRecursiveBinarySearch();
+        testDuplicateIncidentIds();
+        testSingleIncident();
+        testEmptyAndNullIncidents();
 
-    @Test
-    public void testSequentialSearch() {
-        int[] data = {10, 20, 30, 40, 50, 60};
-
-        assertEquals(0, SearchAlgorithms.sequentialSearch(data, 10));
-        assertEquals(3, SearchAlgorithms.sequentialSearch(data, 40));
-        assertEquals(5, SearchAlgorithms.sequentialSearch(data, 60));
-        assertEquals(-1, SearchAlgorithms.sequentialSearch(data, 99));
-        assertEquals(-1, SearchAlgorithms.sequentialSearch(new int[]{}, 10));
+        System.out.println("All SearchAlgorithms tests passed.");
     }
 
-    @Test
-    public void testIterativeBinarySearch() {
-        int[] data = {10, 20, 30, 40, 50, 60, 70};
+    private static ArrayList<Incident> createIncidents(String[] incidentIds) {
+        ArrayList<Incident> incidents = new ArrayList<>();
 
-        assertEquals(0, SearchAlgorithms.binarySearch(data, 10));
-        assertEquals(3, SearchAlgorithms.binarySearch(data, 40));
-        assertEquals(6, SearchAlgorithms.binarySearch(data, 70));
-        assertEquals(-1, SearchAlgorithms.binarySearch(data, 99));
-        assertEquals(-1, SearchAlgorithms.binarySearch(new int[]{}, 10));
+        for (int i = 0; i < incidentIds.length; i++) {
+            incidents.add(new Incident(
+                    incidentIds[i],
+                    "Incident " + (i + 1),
+                    "Open",
+                    3,
+                    "Analyst"
+            ));
+        }
+
+        return incidents;
     }
 
-    @Test
-    public void testRecursiveBinarySearch() {
-        int[] data = {5, 15, 25, 35, 45, 55, 65};
+    private static void testSequentialSearch() {
+        ArrayList<Incident> incidents = createIncidents(
+                new String[]{"INC1", "INC2", "INC3", "INC4", "INC5"}
+        );
 
-        assertEquals(0, SearchAlgorithms.recursiveBinarySearch(data, 5, 0, data.length - 1));
-        assertEquals(3, SearchAlgorithms.recursiveBinarySearch(data, 35, 0, data.length - 1));
-        assertEquals(6, SearchAlgorithms.recursiveBinarySearch(data, 65, 0, data.length - 1));
-        assertEquals(-1, SearchAlgorithms.recursiveBinarySearch(data, 99, 0, data.length - 1));
-        assertEquals(-1, SearchAlgorithms.recursiveBinarySearch(data, 10, 0, data.length - 1));
+        if (SearchAlgorithms.sequentialSearchByIncidentId(incidents, "INC1") != 0) {
+            throw new AssertionError("Sequential search should find INC1 at index 0.");
+        }
+
+        if (SearchAlgorithms.sequentialSearchByIncidentId(incidents, "INC4") != 3) {
+            throw new AssertionError("Sequential search should find INC4 at index 3.");
+        }
+
+        if (SearchAlgorithms.sequentialSearchByIncidentId(incidents, "INC5") != 4) {
+            throw new AssertionError("Sequential search should find INC5 at index 4.");
+        }
+
+        if (SearchAlgorithms.sequentialSearchByIncidentId(incidents, "INC99") != -1) {
+            throw new AssertionError("Sequential search should return -1 for a missing ID.");
+        }
+
+        System.out.println("PASS: Sequential search test.");
     }
 
-    @Test
-    public void testDuplicateValues() {
-        int[] data = {10, 20, 20, 20, 30, 40};
+    private static void testIterativeBinarySearch() {
+        ArrayList<Incident> incidents = createIncidents(
+                new String[]{"INC1", "INC2", "INC3", "INC4", "INC5", "INC6", "INC7"}
+        );
 
-        assertTrue(SearchAlgorithms.sequentialSearch(data, 20) >= 0);
-        assertTrue(SearchAlgorithms.binarySearch(data, 20) >= 0);
-        assertTrue(SearchAlgorithms.recursiveBinarySearch(data, 20, 0, data.length - 1) >= 0);
+        if (SearchAlgorithms.iterativeBinarySearchByIncidentId(incidents, "INC1") != 0) {
+            throw new AssertionError("Iterative binary search should find INC1 at index 0.");
+        }
+
+        if (SearchAlgorithms.iterativeBinarySearchByIncidentId(incidents, "INC4") != 3) {
+            throw new AssertionError("Iterative binary search should find INC4 at index 3.");
+        }
+
+        if (SearchAlgorithms.iterativeBinarySearchByIncidentId(incidents, "INC7") != 6) {
+            throw new AssertionError("Iterative binary search should find INC7 at index 6.");
+        }
+
+        if (SearchAlgorithms.iterativeBinarySearchByIncidentId(incidents, "INC99") != -1) {
+            throw new AssertionError("Iterative binary search should return -1 for a missing ID.");
+        }
+
+        System.out.println("PASS: Iterative binary search test.");
     }
 
-    @Test
-    public void testSingleElementArray() {
-        int[] data = {25};
+    private static void testRecursiveBinarySearch() {
+        ArrayList<Incident> incidents = createIncidents(
+                new String[]{"INC1", "INC2", "INC3", "INC4", "INC5", "INC6", "INC7"}
+        );
 
-        assertEquals(0, SearchAlgorithms.sequentialSearch(data, 25));
-        assertEquals(-1, SearchAlgorithms.sequentialSearch(data, 50));
+        int result = SearchAlgorithms.recursiveBinarySearchByIncidentId(
+                incidents,
+                "INC1",
+                0,
+                incidents.size() - 1
+        );
 
-        assertEquals(0, SearchAlgorithms.binarySearch(data, 25));
-        assertEquals(-1, SearchAlgorithms.binarySearch(data, 50));
+        if (result != 0) {
+            throw new AssertionError("Recursive binary search should find INC1 at index 0.");
+        }
 
-        assertEquals(0, SearchAlgorithms.recursiveBinarySearch(data, 25, 0, 0));
-        assertEquals(-1, SearchAlgorithms.recursiveBinarySearch(data, 50, 0, 0));
+        result = SearchAlgorithms.recursiveBinarySearchByIncidentId(
+                incidents,
+                "INC4",
+                0,
+                incidents.size() - 1
+        );
+
+        if (result != 3) {
+            throw new AssertionError("Recursive binary search should find INC4 at index 3.");
+        }
+
+        result = SearchAlgorithms.recursiveBinarySearchByIncidentId(
+                incidents,
+                "INC7",
+                0,
+                incidents.size() - 1
+        );
+
+        if (result != 6) {
+            throw new AssertionError("Recursive binary search should find INC7 at index 6.");
+        }
+
+        result = SearchAlgorithms.recursiveBinarySearchByIncidentId(
+                incidents,
+                "INC99",
+                0,
+                incidents.size() - 1
+        );
+
+        if (result != -1) {
+            throw new AssertionError("Recursive binary search should return -1 for a missing ID.");
+        }
+
+        System.out.println("PASS: Recursive binary search test.");
     }
 
-    @Test
-    public void testEmptyAndNullArrays() {
-        int[] empty = {};
+    private static void testDuplicateIncidentIds() {
+        ArrayList<Incident> incidents = createIncidents(
+                new String[]{"INC1", "INC2", "INC2", "INC3", "INC4"}
+        );
 
-        assertEquals(-1, SearchAlgorithms.sequentialSearch(empty, 10));
-        assertEquals(-1, SearchAlgorithms.binarySearch(empty, 10));
-        assertEquals(-1, SearchAlgorithms.recursiveBinarySearch(empty, 10, 0, -1));
+        int sequentialResult = SearchAlgorithms.sequentialSearchByIncidentId(
+                incidents,
+                "INC2"
+        );
 
-        assertEquals(-1, SearchAlgorithms.sequentialSearch(null, 10));
-        assertEquals(-1, SearchAlgorithms.binarySearch(null, 10));
+        if (sequentialResult != 1) {
+            throw new AssertionError("Sequential search should find the first duplicate ID.");
+        }
+
+        System.out.println("PASS: Duplicate incident ID test.");
     }
 
-    @Test
-    public void testBoundaryValues() {
-        int[] data = {-100, -50, 0, 50, 100};
+    private static void testSingleIncident() {
+        ArrayList<Incident> incidents = createIncidents(new String[]{"INC1"});
 
-        assertEquals(0, SearchAlgorithms.sequentialSearch(data, -100));
-        assertEquals(4, SearchAlgorithms.sequentialSearch(data, 100));
+        if (SearchAlgorithms.sequentialSearchByIncidentId(incidents, "INC1") != 0) {
+            throw new AssertionError("Sequential search should find the only incident.");
+        }
 
-        assertEquals(0, SearchAlgorithms.binarySearch(data, -100));
-        assertEquals(4, SearchAlgorithms.binarySearch(data, 100));
+        if (SearchAlgorithms.sequentialSearchByIncidentId(incidents, "INC2") != -1) {
+            throw new AssertionError("Sequential search should return -1 for a missing ID.");
+        }
 
-        assertEquals(0, SearchAlgorithms.recursiveBinarySearch(data, -100, 0, 4));
-        assertEquals(4, SearchAlgorithms.recursiveBinarySearch(data, 100, 0, 4));
+        if (SearchAlgorithms.iterativeBinarySearchByIncidentId(incidents, "INC1") != 0) {
+            throw new AssertionError("Iterative binary search should find the only incident.");
+        }
+
+        if (SearchAlgorithms.recursiveBinarySearchByIncidentId(
+                incidents,
+                "INC1",
+                0,
+                0
+        ) != 0) {
+            throw new AssertionError("Recursive binary search should find the only incident.");
+        }
+
+        System.out.println("PASS: Single-incident search test.");
+    }
+
+    private static void testEmptyAndNullIncidents() {
+        ArrayList<Incident> emptyIncidents = new ArrayList<>();
+
+        if (SearchAlgorithms.sequentialSearchByIncidentId(emptyIncidents, "INC1") != -1) {
+            throw new AssertionError("Sequential search should return -1 for an empty list.");
+        }
+
+        if (SearchAlgorithms.iterativeBinarySearchByIncidentId(emptyIncidents, "INC1") != -1) {
+            throw new AssertionError("Iterative binary search should return -1 for an empty list.");
+        }
+
+        if (SearchAlgorithms.recursiveBinarySearchByIncidentId(
+                emptyIncidents,
+                "INC1",
+                0,
+                -1
+        ) != -1) {
+            throw new AssertionError("Recursive binary search should return -1 for an empty list.");
+        }
+
+        if (SearchAlgorithms.sequentialSearchByIncidentId(null, "INC1") != -1) {
+            throw new AssertionError("Sequential search should return -1 for a null list.");
+        }
+
+        if (SearchAlgorithms.iterativeBinarySearchByIncidentId(null, "INC1") != -1) {
+            throw new AssertionError("Iterative binary search should return -1 for a null list.");
+        }
+
+        System.out.println("PASS: Empty and null incident search test.");
     }
 }
-

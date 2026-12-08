@@ -27,9 +27,9 @@ public class SortAlgorithms {
                 }
             }
 
-            Incident temp = incidents.get(i);
+            Incident temporary = incidents.get(i);
             incidents.set(i, incidents.get(highestIndex));
-            incidents.set(highestIndex, temp);
+            incidents.set(highestIndex, temporary);
         }
     }
 
@@ -47,7 +47,11 @@ public class SortAlgorithms {
         }
     }
 
-    public static void mergeSortBySeverity(ArrayList<Incident> incidents, int left, int right) {
+    public static void mergeSortBySeverity(
+            ArrayList<Incident> incidents,
+            int left,
+            int right
+    ) {
         if (left < right) {
             int middle = (left + right) / 2;
 
@@ -104,7 +108,11 @@ public class SortAlgorithms {
         }
     }
 
-    public static void quickSortBySeverity(ArrayList<Incident> incidents, int low, int high) {
+    public static void quickSortBySeverity(
+            ArrayList<Incident> incidents,
+            int low,
+            int high
+    ) {
         if (low < high) {
             int partitionIndex = partitionBySeverity(incidents, low, high);
 
@@ -125,15 +133,15 @@ public class SortAlgorithms {
             if (incidents.get(j).getSeverity() > pivot.getSeverity()) {
                 i++;
 
-                Incident temp = incidents.get(i);
+                Incident temporary = incidents.get(i);
                 incidents.set(i, incidents.get(j));
-                incidents.set(j, temp);
+                incidents.set(j, temporary);
             }
         }
 
-        Incident temp = incidents.get(i + 1);
+        Incident temporary = incidents.get(i + 1);
         incidents.set(i + 1, incidents.get(high));
-        incidents.set(high, temp);
+        incidents.set(high, temporary);
 
         return i + 1;
     }
