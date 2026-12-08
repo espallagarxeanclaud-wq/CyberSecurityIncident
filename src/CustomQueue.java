@@ -21,6 +21,11 @@ public class CustomQueue {
         return count == 0;
     }
 
+    // Get the number of alerts in the queue
+    public int getCount() {
+        return count;
+}
+
     // Check if queue is full
     public boolean isFull() {
         return count == capacity;

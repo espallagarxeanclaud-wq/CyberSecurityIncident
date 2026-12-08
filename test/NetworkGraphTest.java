@@ -1,3 +1,4 @@
+
 import java.util.List;
 
 public class NetworkGraphTest {
@@ -37,6 +38,10 @@ public class NetworkGraphTest {
 
     private static void testAddConnections() {
         NetworkGraph graph = new NetworkGraph();
+
+        graph.addDevice("Router1");
+        graph.addDevice("Server1");
+        graph.addDevice("Workstation1");
         
         graph.addConnection("Router1", "Server1");
         graph.addConnection("Router1", "Workstation1");
@@ -62,6 +67,9 @@ public class NetworkGraphTest {
 
     private static void testConnectionLookup() {
         NetworkGraph graph = new NetworkGraph();
+
+        graph.addDevice("Firewall1");
+        graph.addDevice("Server1");
         
         graph.addConnection("Firewall1", "Server1");
             
@@ -78,8 +86,13 @@ public class NetworkGraphTest {
         System.out.println("PASS: Connection lookup test.");
     }
 
-     private static void testBFS() {
+    private static void testBFS() {
         NetworkGraph graph = new NetworkGraph();
+
+        graph.addDevice("Router1");
+        graph.addDevice("Server1");
+        graph.addDevice("Workstation1");
+        graph.addDevice("Firewall1");
         
         graph.addConnection("Router1", "Server1");
         graph.addConnection("Router1", "Workstation1");
@@ -106,6 +119,11 @@ public class NetworkGraphTest {
 
     private static void testDFS() {
         NetworkGraph graph = new NetworkGraph();
+
+        graph.addDevice("Router1");
+        graph.addDevice("Server1");
+        graph.addDevice("Workstation1");
+        graph.addDevice("Firewall1");
         
         graph.addConnection("Router1", "Server1");
         graph.addConnection("Router1", "Workstation1");
@@ -132,6 +150,9 @@ public class NetworkGraphTest {
 
     private static void testUnknownDeviceSearch() {
         NetworkGraph graph = new NetworkGraph();
+
+        graph.addDevice("Router1");
+        graph.addDevice("Server1");
         
         graph.addConnection("Router1", "Server1");
 
@@ -168,6 +189,8 @@ public class NetworkGraphTest {
 
     private static void testSelfConnection() {
         NetworkGraph graph = new NetworkGraph();
+
+        graph.addDevice("Router1");
         boolean errorCaught = false;
         
         try {
