@@ -1,84 +1,85 @@
-public class SearchAlgorithmsTest {
+import java.util.ArrayList;
 
-    @Test
-    public void testSequentialSearch() {
-        int[] data = {10, 20, 30, 40, 50, 60};
+public class SearchAlgorithms {
 
-        assertEquals(0, SearchAlgorithms.sequentialSearch(data, 10));
-        assertEquals(3, SearchAlgorithms.sequentialSearch(data, 40));
-        assertEquals(5, SearchAlgorithms.sequentialSearch(data, 60));
-        assertEquals(-1, SearchAlgorithms.sequentialSearch(data, 99));
-        assertEquals(-1, SearchAlgorithms.sequentialSearch(new int[]{}, 10));
+    public static int sequentialSearchByIncidentId(
+            ArrayList<Incident> incidents,
+            String targetIncidentId
+    ) {
+        if (incidents == null || targetIncidentId == null) {
+            return -1;
+        }
+
+        String cleanTarget = targetIncidentId.trim();
+
+        for (int i = 0; i < incidents.size(); i++) {
+            if (incidents.get(i).getIncidentId().equalsIgnoreCase(cleanTarget)) {
+                return i;
+            }
+        }
+
+        return -1;
     }
 
-    @Test
-    public void testIterativeBinarySearch() {
-        int[] data = {10, 20, 30, 40, 50, 60, 70};
+    public static int iterativeBinarySearchByIncidentId(
+            ArrayList<Incident> incidents,
+            String targetIncidentId
+    ) {
+        if (incidents == null || targetIncidentId == null) {
+            return -1;
+        }
 
-        assertEquals(0, SearchAlgorithms.binarySearch(data, 10));
-        assertEquals(3, SearchAlgorithms.binarySearch(data, 40));
-        assertEquals(6, SearchAlgorithms.binarySearch(data, 70));
-        assertEquals(-1, SearchAlgorithms.binarySearch(data, 99));
-        assertEquals(-1, SearchAlgorithms.binarySearch(new int[]{}, 10));
+        String cleanTarget = targetIncidentId.trim();
+        int low = 0;
+        int high = incidents.size() - 1;
+
+        while (low <= high) {
+            int middle = (low + high) / 2;
+            String currentId = incidents.get(middle).getIncidentId();
+            int comparison = currentId.compareToIgnoreCase(cleanTarget);
+
+            if (comparison == 0) {
+                return middle;
+            } else if (comparison < 0) {
+                low = middle + 1;
+            } else {
+                high = middle - 1;
+            }
+        }
+
+        return -1;
     }
 
-    @Test
-    public void testRecursiveBinarySearch() {
-        int[] data = {5, 15, 25, 35, 45, 55, 65};
+    public static int recursiveBinarySearchByIncidentId(
+            ArrayList<Incident> incidents,
+            String targetIncidentId,
+            int low,
+            int high
+    ) {
+        if (incidents == null || targetIncidentId == null || low > high) {
+            return -1;
+        }
 
-        assertEquals(0, SearchAlgorithms.recursiveBinarySearch(data, 5, 0, data.length - 1));
-        assertEquals(3, SearchAlgorithms.recursiveBinarySearch(data, 35, 0, data.length - 1));
-        assertEquals(6, SearchAlgorithms.recursiveBinarySearch(data, 65, 0, data.length - 1));
-        assertEquals(-1, SearchAlgorithms.recursiveBinarySearch(data, 99, 0, data.length - 1));
-        assertEquals(-1, SearchAlgorithms.recursiveBinarySearch(data, 10, 0, data.length - 1));
-    }
+        int middle = (low + high) / 2;
+        String currentId = incidents.get(middle).getIncidentId();
+        int comparison = currentId.compareToIgnoreCase(targetIncidentId.trim());
 
-    @Test
-    public void testDuplicateValues() {
-        int[] data = {10, 20, 20, 20, 30, 40};
-
-        assertTrue(SearchAlgorithms.sequentialSearch(data, 20) >= 0);
-        assertTrue(SearchAlgorithms.binarySearch(data, 20) >= 0);
-        assertTrue(SearchAlgorithms.recursiveBinarySearch(data, 20, 0, data.length - 1) >= 0);
-    }
-
-    @Test
-    public void testSingleElementArray() {
-        int[] data = {25};
-
-        assertEquals(0, SearchAlgorithms.sequentialSearch(data, 25));
-        assertEquals(-1, SearchAlgorithms.sequentialSearch(data, 50));
-
-        assertEquals(0, SearchAlgorithms.binarySearch(data, 25));
-        assertEquals(-1, SearchAlgorithms.binarySearch(data, 50));
-
-        assertEquals(0, SearchAlgorithms.recursiveBinarySearch(data, 25, 0, 0));
-        assertEquals(-1, SearchAlgorithms.recursiveBinarySearch(data, 50, 0, 0));
-    }
-
-    @Test
-    public void testEmptyAndNullArrays() {
-        int[] empty = {};
-
-        assertEquals(-1, SearchAlgorithms.sequentialSearch(empty, 10));
-        assertEquals(-1, SearchAlgorithms.binarySearch(empty, 10));
-        assertEquals(-1, SearchAlgorithms.recursiveBinarySearch(empty, 10, 0, -1));
-
-        assertEquals(-1, SearchAlgorithms.sequentialSearch(null, 10));
-        assertEquals(-1, SearchAlgorithms.binarySearch(null, 10));
-    }
-
-    @Test
-    public void testBoundaryValues() {
-        int[] data = {-100, -50, 0, 50, 100};
-
-        assertEquals(0, SearchAlgorithms.sequentialSearch(data, -100));
-        assertEquals(4, SearchAlgorithms.sequentialSearch(data, 100));
-
-        assertEquals(0, SearchAlgorithms.binarySearch(data, -100));
-        assertEquals(4, SearchAlgorithms.binarySearch(data, 100));
-
-        assertEquals(0, SearchAlgorithms.recursiveBinarySearch(data, -100, 0, 4));
-        assertEquals(4, SearchAlgorithms.recursiveBinarySearch(data, 100, 0, 4));
+        if (comparison == 0) {
+            return middle;
+        } else if (comparison < 0) {
+            return recursiveBinarySearchByIncidentId(
+                    incidents,
+                    targetIncidentId,
+                    middle + 1,
+                    high
+            );
+        } else {
+            return recursiveBinarySearchByIncidentId(
+                    incidents,
+                    targetIncidentId,
+                    low,
+                    middle - 1
+            );
+        }
     }
 }
