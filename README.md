@@ -4,50 +4,44 @@
 
 The Cybersecurity Incident Tracker is a Java-based application designed to manage network devices, security alerts, and cybersecurity incidents.
 
-It demonstrates how data structures and algorithms can be used to organize and analyze cybersecurity-related information.
-
-## Network Management Module
-
-This branch focuses on the **Network Management Module**, assigned to Member 1.
-
-Its purpose is to represent network devices, manage their connections, and analyze how devices are connected within a network.
-
-### Main Components
-
-| File | Description |
-|---|---|
-| `Device.java` | Represents and validates network devices such as workstations, routers, servers, and databases. |
-| `NetworkGraph.java` | Stores network devices and their connections using a graph structure. |
-| `NetworkGraphTest.java` | Tests device registration, connections, and graph traversal operations. |
-
-## Data Structures and Algorithms
-
-This module demonstrates the use of:
-
-- Graph Data Structure
-- Breadth-First Search (BFS)
-- Depth-First Search (DFS)
-- Connected Device Analysis
+It demonstrates how different data structures and algorithms can be applied to a cybersecurity-related system.
 
 ## Main Features
 
-- Register and manage network devices.
-- Establish connections between devices.
-- Traverse connected devices using BFS.
-- Traverse connected devices using DFS.
-- Analyze network connectivity.
+- **Network Management:** Registers network devices and analyzes their connections using graph traversal.
+- **Alert Management:** Organizes incoming alerts, prioritizes investigations, and tracks investigation actions.
+- **Incident Management:** Records incidents and provides searching and sorting operations.
+
+## Technologies Used
+
+- Java
+- Git and GitHub
+- GitHub Codespaces
+
+## Data Structures and Algorithms
+
+The project uses the following:
+
+- Graph
+- Queue
+- Stack
+- Min Heap
+- Linked List
+- Binary Search Tree
+- Breadth-First Search (BFS)
+- Depth-First Search (DFS)
+- Greedy Algorithm
+- Searching and Sorting Algorithms
 
 ## Project Structure
 
 ```text
 CyberSecurityIncident/
 ├── src/
-│   ├── Device.java
-│   └── NetworkGraph.java
 ├── test/
-│   └── NetworkGraphTest.java
-└── docs/
-    └── SYSTEM_DESIGN.md
+├── docs/
+├── README.md
+└── .gitignore
 ```
 
 ## Team Responsibilities
@@ -58,12 +52,14 @@ CyberSecurityIncident/
 | Member 2 | Alert Management |
 | Member 3 | Incident Management |
 
-## Development Branch
+## Documentation
 
-`feature/network-graph`
+Additional project documentation can be found in the `docs/` folder:
 
-This branch contains the development work for the Network Management Module.
+- `SYSTEM_DESIGN.md`
+- `COMPLEXITY_AND_BENCHMARK_REPORT.md`
+- `CONTRIBUTION_LOG.md`
 
 ## Project Status
 
-The module is currently under development. Implementation details, testing results, and performance information will be updated as development progresses.
+The project is currently in the preparation and development stage. Features, testing, and integration will be updated as development progresses.
