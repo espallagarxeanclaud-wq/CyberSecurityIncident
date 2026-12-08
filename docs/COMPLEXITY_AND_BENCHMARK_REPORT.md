@@ -79,49 +79,47 @@ The BinarySearchTree stores incidents according to their incident IDs.
 
 The BST organizes smaller incident IDs on the left and larger incident IDs on the right. Its searching and insertion performance depends on the height of the tree.
 
-### 4.4 MinHeap
+### 4.4 SortAlgorithms
 
-The MinHeap organizes alerts according to their severity priority.
+The SortAlgorithms class implements five sorting algorithms for organizing incident records.
 
-- Insert: O(log n)
-- ExtractMin: O(log n)
-- Peek: O(1)
-- Display: O(n)
-- Space: O(n)
+- Bubble Sort: O(n²)
+- Selection Sort: O(n²)
+- Insertion Sort: O(n²) average and worst
+- Merge Sort: O(n log n)
+- Quick Sort: O(n log n) average, O(n²) worst
 
-The insertion and extraction operations maintain the heap property by moving elements through the tree levels.
+The sorting algorithms arrange incident data into the required order. Their execution time depends on the number of records and the algorithm being used.
 
-### 4.5 GreedyAlertSelector
+### 4.5 SearchAlgorithms
 
-The GreedyAlertSelector uses the MinHeap to retrieve the highest-priority alert.
+The SearchAlgorithms class implements sequential search and two binary search methods.
 
-- Add Alert: O(log n)
-- Select Next Alert: O(log n)
-- View Next Alert: O(1)
+- Sequential Search: O(n)
+- Iterative Binary Search: O(log n)
+- Recursive Binary Search: O(log n)
 
-Selecting all n alerts one at a time has a total time complexity of O(n log n).
+Sequential search checks elements one at a time, while binary search repeatedly divides the search range in half. Binary search requires sorted data before execution.
 
 ## 5. Benchmark Testing Plan
 
-Benchmark testing will evaluate the actual execution performance of the implemented data structures.
+Benchmark testing will evaluate the actual execution performance of the implemented data structures and algorithms.
 
 The following operations will be measured:
 
 | Test | Operation |
 |---|---|
-| Test 1 | Stack insertion and removal |
-| Test 2 | Queue insertion and removal |
-| Test 3 | MinHeap insertion |
-| Test 4 | MinHeap extraction |
-| Test 5 | Priority-based alert selection |
+| Test 1 | 	Linked List Insertion and Removal |
+| Test 2 | 	BST Insertion and Searching |
+| Test 3 | 	Sorting Algorithms |
+| Test 4 | 	Searching Algorithms |
+| Test 5 | BST Deletion |
 
 ### Proposed Input Sizes
 
 - 100 alerts
 - 500 alerts
 - 1,000 alerts
-- 5,000 alerts
-- 10,000 alerts
 
 ## 6. Benchmark Measurement Method
 
@@ -129,7 +127,7 @@ Java's System.nanoTime() can be used to measure the execution time of each opera
 
 The measurement process consists of:
 
-1. Prepare the required alert records.
+1. Prepare the required incident records.
 2. Record the starting time.
 3. Execute the selected operation.
 4. Record the ending time.
@@ -147,37 +145,41 @@ Actual benchmark measurements have not yet been recorded.
 
 | Operation | Input Size | Execution Time |
 |---|---:|---|
-| Stack Operations | 100 | Pending |
-| Stack Operations | 1,000 | Pending |
-| Queue Operations | 100 | Pending |
-| Queue Operations | 1,000 | Pending |
-| MinHeap Insertions | 100 | Pending |
-| MinHeap Insertions | 1,000 | Pending |
-| MinHeap Extraction | 100 | Pending |
-| MinHeap Extraction | 1,000 | Pending |
-| Greedy Selection | 100 | Pending |
-| Greedy Selection | 1,000 | Pending |
+| Linked List Insertion | 100 | Pending |
+| Linked List Insertion | 1,000 | Pending |
+| BST Insertion | 100 | Pending |
+| BST Insertion | 1,000 | Pending |
+| Bubble Sort | 100 | Pending |
+| Bubble Sort | 1,000 | Pending |
+| Merge Sort | 100 | Pending |
+| Merge Sort | 1,000 | Pending |
+| Sequential Search | 100 | Pending |
+| Sequential Search | 1,000 | Pending |
+| Binary Search | 100 | Pending |
+| Binary Search | 1,000 | Pending |
+
 
 ## 8. Performance Discussion
 
 Based on theoretical complexity:
 
-- Stack operations provide constant-time insertion and removal.
-- Circular queue operations provide constant-time insertion and removal.
-- MinHeap insertion and extraction require logarithmic time.
-- Greedy alert selection retrieves the highest-priority available alert through the MinHeap.
-- Repeatedly processing all alerts through the selector requires O(n log n) time.
+- The Incident class provides constant-time field access and updates.
+- The CustomLinkedList requires linear time to insert events in chronological order.
+- The BinarySearchTree provides efficient searching and insertion when the tree is reasonably balanced.
+- Sorting algorithms have different execution times depending on their implementation.
+- Binary search is more efficient than sequential search when working with sorted data.
+- The performance of the BST can decrease when its structure becomes unbalanced.
 
-Actual benchmark measurements are required before making conclusions about observed execution performance.
+Actual benchmark measurements are required before making conclusions about observed execution performance..
 
 ## 9. Conclusion
 
-The Alert Management module uses appropriate data structures and algorithms to organize and prioritize cybersecurity alerts.
+The Incident Management module uses different data structures and algorithms to organize, manage, sort, and search incident records.
 
-The CustomStack and CustomQueue provide efficient record management, while the MinHeap and GreedyAlertSelector support priority-based alert processing.
+The CustomLinkedList manages chronological timeline events, while the BinarySearchTree supports incident ID management. The sorting and searching algorithms provide different approaches to organizing and retrieving incident information.
 
 The theoretical complexity analysis provides an initial understanding of the module's efficiency. Actual benchmark measurements will be added after the implementations have been tested.
 
 **Project:** CyberSecurityIncident  
-**Assigned Member:** Member 2  
-**Branch:** feature/alert-triage
+**Assigned Member:** Member 3 
+**Branch:** feature/incident-search-sort
