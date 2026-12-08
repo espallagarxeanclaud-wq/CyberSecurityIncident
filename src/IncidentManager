@@ -4,6 +4,7 @@ import java.util.Scanner;
 public class IncidentManager {
     private static final Scanner sc = new Scanner(System.in);
     private static final ArrayList<Incident> incidents = new ArrayList<>();
+    private static final BinarySearchTree incidentTree = new BinarySearchTree();
 
     public static void main(String[] args) {
         int choice;
@@ -72,22 +73,36 @@ public class IncidentManager {
     }
 
     private static int readSeverity(String message) {
-        System.out.print(message);
-
-        while (!sc.hasNextInt()) {
-            System.out.println("Invalid input. Severity must be a number.");
-            sc.next();
+        while (true) {
             System.out.print(message);
-        }
 
-        int severity = sc.nextInt();
-        sc.nextLine();
-        return severity;
+            if (!sc.hasNextInt()) {
+                System.out.println("Invalid input. Severity must be a number.");
+                sc.next();
+                continue;
+            }
+
+            int severity = sc.nextInt();
+            sc.nextLine();
+
+            if (severity < 1 || severity > 5) {
+                System.out.println("Severity must be between 1 and 5.");
+                continue;
+            }
+
+            return severity;
+        }
     }
 
     private static Incident findIncidentById(String incidentId) {
+        if (incidentId == null) {
+            return null;
+        }
+
+        String cleanId = incidentId.trim();
+
         for (Incident incident : incidents) {
-            if (incident.getIncidentId().equalsIgnoreCase(incidentId)) {
+            if (incident.getIncidentId().equalsIgnoreCase(cleanId)) {
                 return incident;
             }
         }
@@ -109,8 +124,19 @@ public class IncidentManager {
             int severity = readSeverity("Enter Severity (1-5): ");
             String analyst = readInput("Enter Assigned Analyst: ");
 
-            incidents.add(new Incident(incidentId, title, status, severity, analyst));
+            Incident incident = new Incident(
+                    incidentId,
+                    title,
+                    status,
+                    severity,
+                    analyst
+            );
+
+            incidents.add(incident);
+            incidentTree.insert(incident);
+
             System.out.println("Incident created successfully.");
+
         } catch (IllegalArgumentException e) {
             System.out.println("Error: " + e.getMessage());
         }
@@ -118,7 +144,7 @@ public class IncidentManager {
 
     private static void viewIncidents() {
         if (incidents.isEmpty()) {
-            System.out.println("No incident records found");
+            System.out.println("No incident records found.");
             return;
         }
 
@@ -138,9 +164,13 @@ public class IncidentManager {
         }
 
         try {
-            incident.setStatus(readInput("Enter New Status: "));
-            incident.setSeverity(readSeverity("Enter New Severity (1-5): "));
-            incident.setAssignedAnalyst(readInput("Enter New Assigned Analyst: "));
+            String newStatus = readInput("Enter New Status: ");
+            int newSeverity = readSeverity("Enter New Severity (1-5): ");
+            String newAnalyst = readInput("Enter New Assigned Analyst: ");
+
+            incident.setStatus(newStatus);
+            incident.setSeverity(newSeverity);
+            incident.setAssignedAnalyst(newAnalyst);
 
             System.out.println("Incident updated successfully.");
 
@@ -158,10 +188,10 @@ public class IncidentManager {
         }
 
         try {
-            incident.addTimelineEvent(
-                    readInput("Enter Event Date (YYYY-MM-DD): "),
-                    readInput("Enter Event Description: ")
-            );
+            String date = readInput("Enter Event Date (YYYY-MM-DD): ");
+            String event = readInput("Enter Event Description: ");
+
+            incident.addTimelineEvent(date, event);
 
             System.out.println("Timeline event added successfully.");
 
@@ -206,7 +236,10 @@ public class IncidentManager {
         }
 
         String targetId = readInput("Enter Incident ID to search: ");
-        int result = SearchAlgorithms.sequentialSearchByIncidentId(incidents, targetId);
+        int result = SearchAlgorithms.sequentialSearchByIncidentId(
+                incidents,
+                targetId
+        );
 
         if (result == -1) {
             System.out.println("Incident not found using sequential search.");
@@ -215,5 +248,3 @@ public class IncidentManager {
         }
     }
 }
-
-
