@@ -55,7 +55,7 @@ public class NetworkGraph {
         return new ArrayList<>(adjacencyList.get(deviceId.trim()));
     }
 
-    public List<String> bFS(String startDevice) {
+    public List<String> breadthFirstSearch(String startDevice) {
         List<String> visitedOrder = new ArrayList<>();
         Queue<String> queue = new LinkedList<>();
         Map<String, Boolean> visited = new HashMap<>();
@@ -83,7 +83,7 @@ public class NetworkGraph {
         return visitedOrder;
     }
 
-    public List<String> dFS(String startDevice) {
+    public List<String> depthFirstSearch(String startDevice) {
         List<String> visitedOrder = new ArrayList<>();
         Map<String, Boolean> visited = new HashMap<>();
         
@@ -91,12 +91,12 @@ public class NetworkGraph {
             return visitedOrder;
         }
         
-        dFSHelper(startDevice.trim(), visited, visitedOrder);
+        depthFirstSearchHelper(startDevice.trim(), visited, visitedOrder);
 
         return visitedOrder;
     }
 
-    private void dFSHelper(
+    private void depthFirstSearchHelper(
             String currentDevice,
             Map<String, Boolean> visited,
             List<String> visitedOrder
