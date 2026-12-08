@@ -45,37 +45,39 @@ The data structures use arrays to store alert references. Their memory requireme
 
 ## 4. Individual Complexity Discussion
 
-### 4.1 Alert
+### 4.1 Incident
 
-The Alert class stores individual alert information.
+The Incident class stores individual incident information, including incident ID, title, status, severity, assigned analyst, and timeline.
 
-Accessing and updating an existing field takes constant time, O(1).
+- Field Access: O(1)
+- Field Update: O(1)
+- Space: O(1) per incident
 
-The space required for one alert object is O(1), assuming a fixed number of fields.
+Accessing and updating individual fields takes constant time because the class stores a fixed number of attributes.
 
-### 4.2 CustomStack
+### 4.2 CustomLinkedList
 
-The CustomStack uses an array and follows the LIFO principle.
+The CustomLinkedList uses a singly linked list to store incident timeline events in chronological order.
 
-- Push: O(1)
-- Pop: O(1)
-- Peek: O(1)
+- Add Event: O(n)
+- Remove: O(n)
+- Search: O(n)
 - Display: O(n)
 - Space: O(n)
 
-The stack provides constant-time insertion and removal because operations occur at the top position.
+Adding an event requires traversing the list to find its correct chronological position. The time required depends on the number of existing events.
 
-### 4.3 CustomQueue
+### 4.3 BinarySearchTree
 
-The CustomQueue uses a circular array and follows the FIFO principle.
+The BinarySearchTree stores incidents according to their incident IDs.
 
-- Enqueue: O(1)
-- Dequeue: O(1)
-- Peek: O(1)
-- Display: O(n)
+- Insert: O(log n) average, O(n) worst
+- Search: O(log n) average, O(n) worst
+- Delete: O(log n) average, O(n) worst
+- In-Order Traversal: O(n)
 - Space: O(n)
 
-The modulo operation allows the queue to reuse available array positions without shifting existing elements.
+The BST organizes smaller incident IDs on the left and larger incident IDs on the right. Its searching and insertion performance depends on the height of the tree.
 
 ### 4.4 MinHeap
 
