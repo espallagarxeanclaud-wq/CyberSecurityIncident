@@ -1,12 +1,18 @@
+
 import java.util.ArrayList;
 import java.util.Scanner;
 
 public class IncidentManager {
-    private static final Scanner sc = new Scanner(System.in);
-    private static final ArrayList<Incident> incidents = new ArrayList<>();
-    private static final BinarySearchTree incidentTree = new BinarySearchTree();
 
-    public static void main(String[] args) {
+    private final Scanner sc;
+    private final ArrayList<Incident> incidents = new ArrayList<>();
+    private final BinarySearchTree incidentTree = new BinarySearchTree();
+
+    public IncidentManager(Scanner scanner) {
+        this.sc = scanner;
+    }
+
+    public void showMenu() {
         int choice;
 
         do {
@@ -18,7 +24,7 @@ public class IncidentManager {
             System.out.println("5. Search Incident by ID");
             System.out.println("6. Sort Incidents by Severity");
             System.out.println("7. Run Search Algorithm Demo");
-            System.out.println("8. Exit");
+            System.out.println("8. Back to Main Menu");
             System.out.print("Enter choice: ");
 
             choice = readInt();
@@ -46,7 +52,7 @@ public class IncidentManager {
                     runSearchAlgorithmDemo();
                     break;
                 case 8:
-                    System.out.println("Exiting system...");
+                    System.out.println("Returning to main menu...");
                     break;
                 default:
                     System.out.println("Invalid choice. Please try again.");
@@ -55,7 +61,14 @@ public class IncidentManager {
         } while (choice != 8);
     }
 
-    private static int readInt() {
+    // Allows IncidentManager to run independently if needed.
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        IncidentManager manager = new IncidentManager(scanner);
+        manager.showMenu();
+    }
+
+    private int readInt() {
         while (!sc.hasNextInt()) {
             System.out.println("Invalid input. Please enter a number.");
             sc.next();
@@ -67,12 +80,12 @@ public class IncidentManager {
         return value;
     }
 
-    private static String readInput(String message) {
+    private String readInput(String message) {
         System.out.print(message);
         return sc.nextLine();
     }
 
-    private static int readSeverity(String message) {
+    private int readSeverity(String message) {
         while (true) {
             System.out.print(message);
 
@@ -94,7 +107,7 @@ public class IncidentManager {
         }
     }
 
-    private static Incident findIncidentById(String incidentId) {
+    private Incident findIncidentById(String incidentId) {
         if (incidentId == null) {
             return null;
         }
@@ -110,7 +123,7 @@ public class IncidentManager {
         return null;
     }
 
-    private static void createIncident() {
+    private void createIncident() {
         try {
             String incidentId = readInput("Enter Incident ID: ");
 
@@ -142,7 +155,7 @@ public class IncidentManager {
         }
     }
 
-    private static void viewIncidents() {
+    private void viewIncidents() {
         if (incidents.isEmpty()) {
             System.out.println("No incident records found.");
             return;
@@ -153,7 +166,7 @@ public class IncidentManager {
         }
     }
 
-    private static void updateIncident() {
+    private void updateIncident() {
         Incident incident = findIncidentById(
                 readInput("Enter Incident ID to update: ")
         );
@@ -179,8 +192,10 @@ public class IncidentManager {
         }
     }
 
-    private static void addTimelineEvent() {
-        Incident incident = findIncidentById(readInput("Enter Incident ID: "));
+    private void addTimelineEvent() {
+        Incident incident = findIncidentById(
+                readInput("Enter Incident ID: ")
+        );
 
         if (incident == null) {
             System.out.println("Incident not found.");
@@ -200,7 +215,7 @@ public class IncidentManager {
         }
     }
 
-    private static void searchIncident() {
+    private void searchIncident() {
         Incident incident = findIncidentById(
                 readInput("Enter Incident ID to search: ")
         );
@@ -212,39 +227,42 @@ public class IncidentManager {
         }
     }
 
-    private static void sortIncidentsBySeverity() {
+    private void sortIncidentsBySeverity() {
         if (incidents.isEmpty()) {
             System.out.println("No incident records found.");
             return;
         }
 
-        SortAlgorithms.quickSortBySeverity(incidents, 0, incidents.size() - 1);
+        SortAlgorithms.quickSortBySeverity(
+                incidents, 0, incidents.size() - 1
+        );
 
         System.out.println("Incidents sorted by severity from highest to lowest.");
 
         for (Incident incident : incidents) {
-            System.out.println("ID: " + incident.getIncidentId() +
-                    " | Severity: " + incident.getSeverity() +
-                    " | Title: " + incident.getTitle());
+            System.out.println("ID: " + incident.getIncidentId()
+                    + " | Severity: " + incident.getSeverity()
+                    + " | Title: " + incident.getTitle());
         }
     }
 
-    private static void runSearchAlgorithmDemo() {
+    private void runSearchAlgorithmDemo() {
         if (incidents.isEmpty()) {
             System.out.println("No incident records found.");
             return;
         }
 
         String targetId = readInput("Enter Incident ID to search: ");
+
         int result = SearchAlgorithms.sequentialSearchByIncidentId(
-                incidents,
-                targetId
+                incidents, targetId
         );
 
         if (result == -1) {
             System.out.println("Incident not found using sequential search.");
         } else {
-            System.out.println("Incident found using sequential search at index " + result + ".");
+            System.out.println("Incident found using sequential search at index "
+                    + result + ".");
         }
     }
 }
