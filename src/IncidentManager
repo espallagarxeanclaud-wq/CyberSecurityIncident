@@ -1,0 +1,219 @@
+import java.util.ArrayList;
+import java.util.Scanner;
+
+public class IncidentManager {
+    private static final Scanner sc = new Scanner(System.in);
+    private static final ArrayList<Incident> incidents = new ArrayList<>();
+
+    public static void main(String[] args) {
+        int choice;
+
+        do {
+            System.out.println("\n===== INCIDENT MANAGEMENT SYSTEM =====");
+            System.out.println("1. Create Incident");
+            System.out.println("2. View Incidents");
+            System.out.println("3. Update Incident");
+            System.out.println("4. Add Timeline Event");
+            System.out.println("5. Search Incident by ID");
+            System.out.println("6. Sort Incidents by Severity");
+            System.out.println("7. Run Search Algorithm Demo");
+            System.out.println("8. Exit");
+            System.out.print("Enter choice: ");
+
+            choice = readInt();
+
+            switch (choice) {
+                case 1:
+                    createIncident();
+                    break;
+                case 2:
+                    viewIncidents();
+                    break;
+                case 3:
+                    updateIncident();
+                    break;
+                case 4:
+                    addTimelineEvent();
+                    break;
+                case 5:
+                    searchIncident();
+                    break;
+                case 6:
+                    sortIncidentsBySeverity();
+                    break;
+                case 7:
+                    runSearchAlgorithmDemo();
+                    break;
+                case 8:
+                    System.out.println("Exiting system...");
+                    break;
+                default:
+                    System.out.println("Invalid choice. Please try again.");
+            }
+
+        } while (choice != 8);
+    }
+
+    private static int readInt() {
+        while (!sc.hasNextInt()) {
+            System.out.println("Invalid input. Please enter a number.");
+            sc.next();
+            System.out.print("Enter choice: ");
+        }
+
+        int value = sc.nextInt();
+        sc.nextLine();
+        return value;
+    }
+
+    private static String readInput(String message) {
+        System.out.print(message);
+        return sc.nextLine();
+    }
+
+    private static int readSeverity(String message) {
+        System.out.print(message);
+
+        while (!sc.hasNextInt()) {
+            System.out.println("Invalid input. Severity must be a number.");
+            sc.next();
+            System.out.print(message);
+        }
+
+        int severity = sc.nextInt();
+        sc.nextLine();
+        return severity;
+    }
+
+    private static Incident findIncidentById(String incidentId) {
+        for (Incident incident : incidents) {
+            if (incident.getIncidentId().equalsIgnoreCase(incidentId)) {
+                return incident;
+            }
+        }
+
+        return null;
+    }
+
+    private static void createIncident() {
+        try {
+            String incidentId = readInput("Enter Incident ID: ");
+
+            if (findIncidentById(incidentId) != null) {
+                System.out.println("An incident with this ID already exists.");
+                return;
+            }
+
+            String title = readInput("Enter Incident Title: ");
+            String status = readInput("Enter Status: ");
+            int severity = readSeverity("Enter Severity (1-5): ");
+            String analyst = readInput("Enter Assigned Analyst: ");
+
+            incidents.add(new Incident(incidentId, title, status, severity, analyst));
+            System.out.println("Incident created successfully.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+
+    private static void viewIncidents() {
+        if (incidents.isEmpty()) {
+            System.out.println("No incident records found");
+            return;
+        }
+
+        for (Incident incident : incidents) {
+            System.out.println("\n" + incident);
+        }
+    }
+
+    private static void updateIncident() {
+        Incident incident = findIncidentById(
+                readInput("Enter Incident ID to update: ")
+        );
+
+        if (incident == null) {
+            System.out.println("Incident not found.");
+            return;
+        }
+
+        try {
+            incident.setStatus(readInput("Enter New Status: "));
+            incident.setSeverity(readSeverity("Enter New Severity (1-5): "));
+            incident.setAssignedAnalyst(readInput("Enter New Assigned Analyst: "));
+
+            System.out.println("Incident updated successfully.");
+
+        } catch (IllegalArgumentException error) {
+            System.out.println("Error: " + error.getMessage());
+        }
+    }
+
+    private static void addTimelineEvent() {
+        Incident incident = findIncidentById(readInput("Enter Incident ID: "));
+
+        if (incident == null) {
+            System.out.println("Incident not found.");
+            return;
+        }
+
+        try {
+            incident.addTimelineEvent(
+                    readInput("Enter Event Date (YYYY-MM-DD): "),
+                    readInput("Enter Event Description: ")
+            );
+
+            System.out.println("Timeline event added successfully.");
+
+        } catch (IllegalArgumentException error) {
+            System.out.println("Error: " + error.getMessage());
+        }
+    }
+
+    private static void searchIncident() {
+        Incident incident = findIncidentById(
+                readInput("Enter Incident ID to search: ")
+        );
+
+        if (incident == null) {
+            System.out.println("Incident not found.");
+        } else {
+            System.out.println("\n" + incident);
+        }
+    }
+
+    private static void sortIncidentsBySeverity() {
+        if (incidents.isEmpty()) {
+            System.out.println("No incident records found.");
+            return;
+        }
+
+        SortAlgorithms.quickSortBySeverity(incidents, 0, incidents.size() - 1);
+
+        System.out.println("Incidents sorted by severity from highest to lowest.");
+
+        for (Incident incident : incidents) {
+            System.out.println("ID: " + incident.getIncidentId() +
+                    " | Severity: " + incident.getSeverity() +
+                    " | Title: " + incident.getTitle());
+        }
+    }
+
+    private static void runSearchAlgorithmDemo() {
+        if (incidents.isEmpty()) {
+            System.out.println("No incident records found.");
+            return;
+        }
+
+        String targetId = readInput("Enter Incident ID to search: ");
+        int result = SearchAlgorithms.sequentialSearchByIncidentId(incidents, targetId);
+
+        if (result == -1) {
+            System.out.println("Incident not found using sequential search.");
+        } else {
+            System.out.println("Incident found using sequential search at index " + result + ".");
+        }
+    }
+}
+
+
