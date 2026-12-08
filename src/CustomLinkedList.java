@@ -17,7 +17,6 @@ public class CustomLinkedList {
         }
     }
 
-    // Add event in chronological order
     public void addEvent(String event, String date) {
         Node newNode = new Node(event, date);
 
@@ -38,7 +37,6 @@ public class CustomLinkedList {
         current.next = newNode;
     }
 
-    // Display all timeline events
     public void displayEvents() {
         Node current = head;
 
