@@ -1,6 +1,8 @@
+import java.util.List;
+
 public class NetworkGraphTest {
     public static void main(String[] args) {
-        testAddDevice();
+        testAddDevices();
         testAddConnections();
         testConnectionLookup();
         testBFS();
@@ -12,7 +14,7 @@ public class NetworkGraphTest {
         System.out.println("All NetworkGraph tests passed.");
     }
 
-    private static void testAddDevice() {
+    private static void testAddDevices() {
         NetworkGraph graph = new NetworkGraph();
         
         graph.addDevice("Router1");
@@ -26,14 +28,14 @@ public class NetworkGraphTest {
             throw new AssertionError("Server1 should exist.");
         }
 
-        if (!graph.hasDevice("Laptop1")) {
+        if (graph.hasDevice("Laptop1")) {
             throw new AssertionError("Laptop1 should not exist.");
         }
 
         System.out.println("PASS: Add devices test.");
     }
 
-    private static void testConnections() {
+    private static void testAddConnections() {
         NetworkGraph graph = new NetworkGraph();
         
         graph.addConnection("Router1", "Server1");
@@ -83,7 +85,7 @@ public class NetworkGraphTest {
         graph.addConnection("Router1", "Workstation1");
         graph.addConnection("Server1", "Firewall1");
 
-        List<String> result = graph.bFS("Router1");
+        List<String> result = graph.breadthFirstSearch("Router1");
 
         if (result.size() != 4) {
             throw new AssertionError("BFS should visit four devices.");
@@ -93,7 +95,9 @@ public class NetworkGraphTest {
             throw new AssertionError("BFS should start with Router1.");
         }
         
-        if (!result.contains("Server1") || !result.contains("Workstation1") || !result.contains("Firewall1")) {
+        if (!result.contains("Server1") 
+                || !result.contains("Workstation1") 
+                || !result.contains("Firewall1")) {
             throw new AssertionError("BFS should visit all connected devices.");
         }
 
@@ -107,7 +111,7 @@ public class NetworkGraphTest {
         graph.addConnection("Router1", "Workstation1");
         graph.addConnection("Server1", "Firewall1");
 
-        List<String> result = graph.dFS("Router1");
+        List<String> result = graph.depthFirstSearch("Router1");
 
         if (result.size() != 4) {
             throw new AssertionError("DFS should visit four devices.");
@@ -117,7 +121,9 @@ public class NetworkGraphTest {
             throw new AssertionError("DFS should start with Router1.");
         }
         
-        if (!result.contains("Server1") || !result.contains("Workstation1") || !result.contains("Firewall1")) {
+        if (!result.contains("Server1") 
+                || !result.contains("Workstation1") 
+                || !result.contains("Firewall1")) {
             throw new AssertionError("DFS should visit all connected devices.");
         }
 
@@ -129,8 +135,8 @@ public class NetworkGraphTest {
         
         graph.addConnection("Router1", "Server1");
 
-        List<String> bFSResult = graph.bFS("UnknownDevice");
-        List<String> dFSResult = graph.dFS("UnknownDevice");
+        List<String> bFSResult = graph.breadthFirstSearch("UnknownDevice");
+        List<String> dFSResult = graph.depthFirstSearch("UnknownDevice");
 
         if (!bFSResult.isEmpty()) {
                 throw new AssertionError("BFS should return an empty list for an unknown device.");
