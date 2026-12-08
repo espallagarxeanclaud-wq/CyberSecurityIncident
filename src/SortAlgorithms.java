@@ -1,140 +1,52 @@
-import java.util.ArrayList;
+public class SortAlgorithmsTest {
 
-public class SortAlgorithms {
+    public static void main(String[] args) {
+        int[][] tests = {
+            {5, 2, 8, 1, 3},
+            {},
+            {4, 2, 4, 1, 2},
+            {9, 8, 7, 6, 5}
+        };
 
-    public static void bubbleSortBySeverity(ArrayList<Incident> incidents) {
-        for (int i = 0; i < incidents.size() - 1; i++) {
-            for (int j = 0; j < incidents.size() - 1 - i; j++) {
-                Incident current = incidents.get(j);
-                Incident next = incidents.get(j + 1);
+        String[] names = {
+            "Normal Data",
+            "Empty Data",
+            "Duplicate Data",
+            "Reverse-Sorted Data"
+        };
 
-                if (current.getSeverity() < next.getSeverity()) {
-                    incidents.set(j, next);
-                    incidents.set(j + 1, current);
-                }
-            }
+        for (int i = 0; i < tests.length; i++) {
+            System.out.println("\n" + names[i]);
+
+            testSort("Bubble Sort", tests[i], 1);
+            testSort("Selection Sort", tests[i], 2);
+            testSort("Insertion Sort", tests[i], 3);
+            testSort("Merge Sort", tests[i], 4);
+            testSort("Quick Sort", tests[i], 5);
         }
     }
 
-    public static void selectionSortBySeverity(ArrayList<Incident> incidents) {
-        for (int i = 0; i < incidents.size() - 1; i++) {
-            int highestIndex = i;
+    static void testSort(String name, int[] data, int type) {
+        int[] arr = Arrays.copyOf(data, data.length);
 
-            for (int j = i + 1; j < incidents.size(); j++) {
-                if (incidents.get(j).getSeverity() >
-                        incidents.get(highestIndex).getSeverity()) {
-                    highestIndex = j;
-                }
-            }
-
-            Incident temp = incidents.get(i);
-            incidents.set(i, incidents.get(highestIndex));
-            incidents.set(highestIndex, temp);
-        }
-    }
-
-    public static void insertionSortBySeverity(ArrayList<Incident> incidents) {
-        for (int i = 1; i < incidents.size(); i++) {
-            Incident current = incidents.get(i);
-            int j = i - 1;
-
-            while (j >= 0 && incidents.get(j).getSeverity() < current.getSeverity()) {
-                incidents.set(j + 1, incidents.get(j));
-                j--;
-            }
-
-            incidents.set(j + 1, current);
-        }
-    }
-
-    public static void mergeSortBySeverity(ArrayList<Incident> incidents, int left, int right) {
-        if (left < right) {
-            int middle = (left + right) / 2;
-
-            mergeSortBySeverity(incidents, left, middle);
-            mergeSortBySeverity(incidents, middle + 1, right);
-            mergeBySeverity(incidents, left, middle, right);
-        }
-    }
-
-    private static void mergeBySeverity(
-            ArrayList<Incident> incidents,
-            int left,
-            int middle,
-            int right
-    ) {
-        ArrayList<Incident> leftList = new ArrayList<>();
-        ArrayList<Incident> rightList = new ArrayList<>();
-
-        for (int i = left; i <= middle; i++) {
-            leftList.add(incidents.get(i));
+        switch (type) {
+            case 1:
+                SortAlgorithms.bubbleSort(arr);
+                break;
+            case 2:
+                SortAlgorithms.selectionSort(arr);
+                break;
+            case 3:
+                SortAlgorithms.insertionSort(arr);
+                break;
+            case 4:
+                arr = SortAlgorithms.mergeSort(arr);
+                break;
+            case 5:
+                SortAlgorithms.quickSort(arr);
+                break;
         }
 
-        for (int i = middle + 1; i <= right; i++) {
-            rightList.add(incidents.get(i));
-        }
-
-        int leftIndex = 0;
-        int rightIndex = 0;
-        int currentIndex = left;
-
-        while (leftIndex < leftList.size() && rightIndex < rightList.size()) {
-            if (leftList.get(leftIndex).getSeverity() >=
-                    rightList.get(rightIndex).getSeverity()) {
-                incidents.set(currentIndex, leftList.get(leftIndex));
-                leftIndex++;
-            } else {
-                incidents.set(currentIndex, rightList.get(rightIndex));
-                rightIndex++;
-            }
-
-            currentIndex++;
-        }
-
-        while (leftIndex < leftList.size()) {
-            incidents.set(currentIndex, leftList.get(leftIndex));
-            leftIndex++;
-            currentIndex++;
-        }
-
-        while (rightIndex < rightList.size()) {
-            incidents.set(currentIndex, rightList.get(rightIndex));
-            rightIndex++;
-            currentIndex++;
-        }
-    }
-
-    public static void quickSortBySeverity(ArrayList<Incident> incidents, int low, int high) {
-        if (low < high) {
-            int partitionIndex = partitionBySeverity(incidents, low, high);
-
-            quickSortBySeverity(incidents, low, partitionIndex - 1);
-            quickSortBySeverity(incidents, partitionIndex + 1, high);
-        }
-    }
-
-    private static int partitionBySeverity(
-            ArrayList<Incident> incidents,
-            int low,
-            int high
-    ) {
-        Incident pivot = incidents.get(high);
-        int i = low - 1;
-
-        for (int j = low; j < high; j++) {
-            if (incidents.get(j).getSeverity() > pivot.getSeverity()) {
-                i++;
-
-                Incident temp = incidents.get(i);
-                incidents.set(i, incidents.get(j));
-                incidents.set(j, temp);
-            }
-        }
-
-        Incident temp = incidents.get(i + 1);
-        incidents.set(i + 1, incidents.get(high));
-        incidents.set(high, temp);
-
-        return i + 1;
+        System.out.println(name + ": " + Arrays.toString(arr));
     }
 }
