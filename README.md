@@ -60,6 +60,6 @@ Additional project documentation can be found in the `docs/` folder:
 - `COMPLEXITY_AND_BENCHMARK_REPORT.md`
 - `CONTRIBUTION_LOG.md`
 
-## Project Status
+## Development Branch
 
-The project is currently in the preparation and development stage. Features, testing, and integration will be updated as development progresses.
+`feature/network-graph`
