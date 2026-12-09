@@ -1,185 +1,101 @@
-# Complexity and Benchmark Report – Alert Management
+# Complexity and Benchmark Report – Incident Management
 
 ## 1. Introduction
 
-This report presents the theoretical time and space complexity of the data structures and algorithms implemented in the Alert Management module of the CyberSecurityIncident system.
+This report presents the time and space complexity of the data structures and algorithms in the Incident Management module of the CyberSecurityIncident system, and the benchmark results measured on the implemented code.
 
-The analysis focuses on the Alert class, CustomStack, CustomQueue, MinHeap, and GreedyAlertSelector.
+The module consists of `Incident`, `CustomLinkedList`, `BinarySearchTree`, `SortAlgorithms`, and `SearchAlgorithms`. Incidents are held in an `ArrayList<Incident>` and indexed by incident ID in a `BinarySearchTree`.
 
 ## 2. Time Complexity Analysis
 
 | Component / Operation | Time Complexity |
 |---|---|
-Incident Field Access | O(1) |
-Incident Field Update | O(1) |
-Linked List Add Event (Chronological) | O(n) |
-Linked List Remove | O(n) |
-Linked List Search | O(n) |
-Linked List Display | O(n) |
-BST Insert | O(log n) average, O(n) worst |
-BST Search | O(log n) average, O(n) worst |
-BST Delete | O(log n) average, O(n) worst |
-BST In-Order Traversal | O(n) |
-Bubble Sort | O(n²) average and worst |
-Selection Sort | O(n²) average and worst |
-Insertion Sort | O(n²) average and worst |
-Merge Sort | O(n log n) |
-Quick Sort | O(n log n) average, O(n²) worst |
-Sequential Search | O(n)
-Iterative Binary Search | O(log n)
-Recursive Binary Search | O(log n)
+| Incident Field Access / Update | O(1) |
+| Linked List Add Event (chronological) | O(n) worst case, O(1) when the event is the earliest |
+| Linked List Remove Event | O(n) |
+| Linked List Search (`containsEvent`) | O(n) |
+| Linked List Display (`toString`) | O(n) |
+| BST Insert | O(log n) average, O(n) worst |
+| BST Search / Get | O(log n) average, O(n) worst |
+| Bubble Sort | O(n²) |
+| Selection Sort | O(n²) |
+| Insertion Sort | O(n²) average and worst, O(n) best |
+| Merge Sort | O(n log n) |
+| Quick Sort | O(n log n) average, O(n²) worst |
+| Sequential Search | O(n) |
+| Iterative Binary Search | O(log n) |
+| Recursive Binary Search | O(log n) |
 
-Where n represents the number of alerts stored in the data structure.
+Here n is the number of incidents (or timeline events for the linked list). Incidents are sorted by severity, highest first. Binary search is applied to a list sorted by incident ID.
 
 ## 3. Space Complexity Analysis
 
 | Component | Space Complexity |
 |---|---|
-Incident O(1) per incident
-CustomLinkedList | O(n) |
-BinarySearchTree | O(n) |
-SortAlgorithms | Depends on the sorting algorithm |
-SearchAlgorithms | O(1) iterative, O(log n) recursive |
+| Incident | O(1) per incident, plus its timeline |
+| CustomLinkedList | O(n) |
+| BinarySearchTree | O(n) |
+| Bubble, Selection, Insertion Sort | O(1) extra |
+| Merge Sort | O(n) extra (temporary lists in each merge) |
+| Quick Sort | O(log n) extra on average (recursion), O(n) worst |
+| Sequential / Iterative Binary Search | O(1) |
+| Recursive Binary Search | O(log n) (recursion) |
 
-The data structures use arrays to store alert references. Their memory requirements increase according to their allocated capacity.
+## 4. Benchmark Method
 
-## 4. Individual Complexity Discussion
+- **Timer:** `System.nanoTime()`.
+- **Warm-up and trials:** 5 warm-up runs, then 11 timed trials per operation. The median is reported.
+- **Input sizes:** 100, 500, and 1,000 incidents, generated with fixed random seeds.
+- **Linked list:** Events are inserted with ascending dates (worst case), then removed from last to first.
+- **BST:** Insertion is measured with shuffled IDs and with IDs in sorted order.
+- **Sorting:** All five algorithms sort by severity, highest first.
+- **Searching:** Every ID is searched once, and the total time is divided by n. Binary search runs on a list sorted by ID.
+- **Test environment:** Windows 11, Java 25.0.2, 12th Gen Intel Core i5-12450H (2.00 GHz), 16 GB RAM.
 
-### 4.1 Incident
+## 5. Benchmark Results
 
-The Incident class stores individual incident information, including incident ID, title, status, severity, assigned analyst, and timeline.
+Table 1: Linked list and BST (total ms for n operations)
 
-- Field Access: O(1)
-- Field Update: O(1)
-- Space: O(1) per incident
+| n | LL Insert | LL Remove | BST Insert (random) | BST Insert (sorted) |
+|---:|---:|---:|---:|---:|
+| 100 | 0.127 | 0.616 | 0.601 | 0.340 |
+| 500 | 1.953 | 0.580 | 0.414 | 2.153 |
+| 1000 | 12.964 | 2.558 | 0.351 | 8.624 |
 
-Accessing and updating individual fields takes constant time because the class stores a fixed number of attributes.
+Table 2: Sorting by severity (ms)
 
-### 4.2 CustomLinkedList
+| n | Bubble | Selection | Insertion | Merge | Quick |
+|---:|---:|---:|---:|---:|---:|
+| 100 | 0.762 | 0.575 | 0.294 | 0.308 | 0.179 |
+| 500 | 0.998 | 0.663 | 0.582 | 0.503 | 0.430 |
+| 1000 | 2.173 | 1.059 | 0.642 | 3.542 | 0.171 |
 
-The CustomLinkedList uses a singly linked list to store incident timeline events in chronological order.
+Table 3: Searching by incident ID (average ns per search)
 
-- Add Event: O(n)
-- Remove: O(n)
-- Search: O(n)
-- Display: O(n)
-- Space: O(n)
+| n | Sequential | Iterative Binary | Recursive Binary | BST Search |
+|---:|---:|---:|---:|---:|
+| 100 | 7233.6 | 1403.6 | 1605.5 | 615.0 |
+| 500 | 3552.9 | 391.0 | 319.0 | 438.2 |
+| 1000 | 4035.1 | 189.6 | 210.3 | 216.1 |
 
-Adding an event requires traversing the list to find its correct chronological position. The time required depends on the number of existing events.
+## 6. Performance Discussion
 
-### 4.3 BinarySearchTree
+**Consistent with the theory**
+- Linked list insertion rose from 0.127 ms at n = 100 to 12.964 ms at n = 1,000, about 100x for a 10x larger input. This matches the O(n) cost per insertion when every event goes to the end of the list.
+- BST insertion in sorted ID order rose from 0.340 ms to 8.624 ms (about 25x), while random-order insertion stayed at 0.35–0.60 ms. At n = 1,000, sorted insertion was about 25x slower than random insertion (8.624 ms vs 0.351 ms). Sorted input turns the tree into a chain, as predicted for the O(n) worst case.
+- Binary search (iterative and recursive) and BST search took 190–216 ns per search at n = 1,000, compared with 4,035 ns for sequential search.
 
-The BinarySearchTree stores incidents according to their incident IDs.
+**Not clearly visible in the results**
+- The sorting times do not show the expected gap between O(n²) and O(n log n) algorithms. Bubble sort grew only about 2.9x from n = 100 to n = 1,000 (0.762 to 2.173 ms), where roughly 100x is expected for a quadratic algorithm.
+- Merge sort (3.542 ms) was slower than the O(n²) sorts at n = 1,000, and quick sort at n = 1,000 (0.171 ms) was faster than at n = 100.
+- Sequential search per-search time did not grow with n (7,233.6 ns at n = 100, 4,035.1 ns at n = 1,000).
 
-- Insert: O(log n) average, O(n) worst
-- Search: O(log n) average, O(n) worst
-- Delete: O(log n) average, O(n) worst
-- In-Order Traversal: O(n)
-- Space: O(n)
+These results come from a single run on one machine. At sizes of 1,000 or fewer, most operations take under a few milliseconds, which is small enough for JIT compilation and garbage collection to distort the timings. They therefore cannot confirm or disprove the asymptotic complexity of the sorting and sequential search algorithms. Larger input sizes would be needed to see those differences.
 
-The BST organizes smaller incident IDs on the left and larger incident IDs on the right. Its searching and insertion performance depends on the height of the tree.
+## 7. Conclusion
 
-### 4.4 SortAlgorithms
-
-The SortAlgorithms class implements five sorting algorithms for organizing incident records.
-
-- Bubble Sort: O(n²)
-- Selection Sort: O(n²)
-- Insertion Sort: O(n²) average and worst
-- Merge Sort: O(n log n)
-- Quick Sort: O(n log n) average, O(n²) worst
-
-The sorting algorithms arrange incident data into the required order. Their execution time depends on the number of records and the algorithm being used.
-
-### 4.5 SearchAlgorithms
-
-The SearchAlgorithms class implements sequential search and two binary search methods.
-
-- Sequential Search: O(n)
-- Iterative Binary Search: O(log n)
-- Recursive Binary Search: O(log n)
-
-Sequential search checks elements one at a time, while binary search repeatedly divides the search range in half. Binary search requires sorted data before execution.
-
-## 5. Benchmark Testing Plan
-
-Benchmark testing will evaluate the actual execution performance of the implemented data structures and algorithms.
-
-The following operations will be measured:
-
-| Test | Operation |
-|---|---|
-| Test 1 | 	Linked List Insertion and Removal |
-| Test 2 | 	BST Insertion and Searching |
-| Test 3 | 	Sorting Algorithms |
-| Test 4 | 	Searching Algorithms |
-| Test 5 | BST Deletion |
-
-### Proposed Input Sizes
-
-- 100 alerts
-- 500 alerts
-- 1,000 alerts
-
-## 6. Benchmark Measurement Method
-
-Java's System.nanoTime() can be used to measure the execution time of each operation.
-
-The measurement process consists of:
-
-1. Prepare the required incident records.
-2. Record the starting time.
-3. Execute the selected operation.
-4. Record the ending time.
-5. Calculate the elapsed time.
-6. Repeat the test under the same conditions.
-7. Compare the collected measurements.
-
-**Elapsed Time = Ending Time - Starting Time**
-
-Multiple trials should be conducted to reduce measurement inconsistencies.
-
-## 7. Benchmark Results
-
-Actual benchmark measurements have not yet been recorded.
-
-| Operation | Input Size | Execution Time |
-|---|---:|---|
-| Linked List Insertion | 100 | Pending |
-| Linked List Insertion | 1,000 | Pending |
-| BST Insertion | 100 | Pending |
-| BST Insertion | 1,000 | Pending |
-| Bubble Sort | 100 | Pending |
-| Bubble Sort | 1,000 | Pending |
-| Merge Sort | 100 | Pending |
-| Merge Sort | 1,000 | Pending |
-| Sequential Search | 100 | Pending |
-| Sequential Search | 1,000 | Pending |
-| Binary Search | 100 | Pending |
-| Binary Search | 1,000 | Pending |
-
-
-## 8. Performance Discussion
-
-Based on theoretical complexity:
-
-- The Incident class provides constant-time field access and updates.
-- The CustomLinkedList requires linear time to insert events in chronological order.
-- The BinarySearchTree provides efficient searching and insertion when the tree is reasonably balanced.
-- Sorting algorithms have different execution times depending on their implementation.
-- Binary search is more efficient than sequential search when working with sorted data.
-- The performance of the BST can decrease when its structure becomes unbalanced.
-
-Actual benchmark measurements are required before making conclusions about observed execution performance..
-
-## 9. Conclusion
-
-The Incident Management module uses different data structures and algorithms to organize, manage, sort, and search incident records.
-
-The CustomLinkedList manages chronological timeline events, while the BinarySearchTree supports incident ID management. The sorting and searching algorithms provide different approaches to organizing and retrieving incident information.
-
-The theoretical complexity analysis provides an initial understanding of the module's efficiency. Actual benchmark measurements will be added after the implementations have been tested.
+The benchmark confirms the main cost patterns for the linked list (growing cost per insertion), BST (sorted insertion degrades the tree) and binary/BST search (much faster than sequential search at n = 1,000). The sorting and sequential search results at 100–1,000 incidents are too small and noisy to show their theoretical complexity.
 
 **Project:** CyberSecurityIncident  
-**Assigned Member:** Member 3 
+**Assigned Member:** Member 3  
 **Branch:** feature/incident-search-sort
