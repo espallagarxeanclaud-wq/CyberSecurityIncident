@@ -1,0 +1,54 @@
+public class IncidentManagerTest {
+
+    static int passed = 0;
+    static int failed = 0;
+
+    public static void main(String[] args) {
+        System.out.println("=== IncidentManagerTest ===");
+
+        testAddAndFindIncident();
+        testFindMissingIncident();
+        testFindMultipleIncidents();
+
+        System.out.println("\nPassed: " + passed + "  Failed: " + failed);
+    }
+
+    static void testAddAndFindIncident() {
+        IncidentManager manager = new IncidentManager();
+        manager.addIncident(new Incident("INC-001", "Phishing", "Open", "High", "Alice"));
+
+        Incident found = manager.findIncident("INC-001");
+        check("Add and find an incident",
+              found != null && "INC-001".equals(found.getIncidentId()));
+    }
+
+    static void testFindMissingIncident() {
+        IncidentManager manager = new IncidentManager();
+        manager.addIncident(new Incident("INC-001", "Phishing", "Open", "High", "Alice"));
+
+        check("Find a missing incident returns null",
+              manager.findIncident("INC-999") == null);
+    }
+
+    static void testFindMultipleIncidents() {
+        IncidentManager manager = new IncidentManager();
+        manager.addIncident(new Incident("INC-003", "Malware", "Open", "Critical", "Bob"));
+        manager.addIncident(new Incident("INC-001", "Phishing", "Open", "High", "Alice"));
+        manager.addIncident(new Incident("INC-002", "DDoS", "Closed", "Medium", "Cara"));
+
+        boolean ok = manager.findIncident("INC-001") != null
+                  && manager.findIncident("INC-002") != null
+                  && manager.findIncident("INC-003") != null;
+        check("Find each of several incidents", ok);
+    }
+
+    static void check(String name, boolean condition) {
+        if (condition) {
+            passed++;
+            System.out.println("PASS: " + name);
+        } else {
+            failed++;
+            System.out.println("FAIL: " + name);
+        }
+    }
+}
