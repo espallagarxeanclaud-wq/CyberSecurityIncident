@@ -1,171 +1,177 @@
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Random;
 
 public class IncidentBenchmark {
 
+    private static final int[] SIZES = {100, 500, 1000};
+    private static final int WARMUP = 5;
+    private static final int TRIALS = 11;
+    private static long sink = 0;
+
+    interface Trial { long run(); }
+    interface Sorter { void sort(ArrayList<Incident> list); }
+    interface Searcher { int find(ArrayList<Incident> list, String id); }
+
     public static void main(String[] args) {
-        int[] sizes = {100, 500, 1000};
+        System.out.println("=== MEMBER 3 BENCHMARK: Incident Management ===");
+        System.out.println("Median of " + TRIALS + " trials after " + WARMUP + " warm-up runs\n");
 
-        System.out.println("=== MEMBER 3 BENCHMARK: Sorting & Searching ===");
-        System.out.println("Input Size | Bubble (ms) | Insertion (ms) | Selection (ms) | Merge (ms) | Quick (ms) | Sequential Search (ms) | Binary Search (ms)");
-        System.out.println("-----------|-------------|----------------|----------------|------------|------------|------------------------|-------------------");
+        System.out.println("Table 1: Linked list and BST (total ms for n operations)");
+        System.out.printf("%-6s | %-14s | %-14s | %-18s | %-18s%n",
+                "n", "LL Insert", "LL Remove", "BST Insert (rand)", "BST Insert (sorted)");
+        for (int n : SIZES) {
+            String[] dates = new String[n];
+            String[] events = new String[n];
+            for (int i = 0; i < n; i++) {
+                dates[i] = String.format("2026-%06d", i);
+                events[i] = "Event " + i;
+            }
+            ArrayList<Incident> shuffled = createIncidents(n, true);
+            ArrayList<Incident> ordered = createIncidents(n, false);
 
-        for (int n : sizes) {
-            int[] data = generateRandomArray(n);
+            double llInsert = medianMs(() -> linkedListInsert(dates, events));
+            double llRemove = medianMs(() -> linkedListRemove(dates, events));
+            double bstRand = medianMs(() -> bstInsert(shuffled));
+            double bstSorted = medianMs(() -> bstInsert(ordered));
 
-            double bubble = timeSort(data, "bubble");
-            double insertion = timeSort(data, "insertion");
-            double selection = timeSort(data, "selection");
-            double merge = timeSort(data, "merge");
-            double quick = timeSort(data, "quick");
-
-            int target = data[n / 2];
-            double seq = timeSearch(data, target, "sequential");
-            double bin = timeSearch(data, target, "binary");
-
-            System.out.printf(
-                "%-10d | %-11.3f | %-14.3f | %-14.3f | %-10.3f | %-10.3f | %-22.3f | %-17.3f%n",
-                n, bubble, insertion, selection, merge, quick, seq, bin
-            );
+            System.out.printf("%-6d | %-14.3f | %-14.3f | %-18.3f | %-18.3f%n",
+                    n, llInsert, llRemove, bstRand, bstSorted);
         }
+
+        System.out.println("\nTable 2: Sorting by severity (ms)");
+        System.out.printf("%-6s | %-10s | %-10s | %-10s | %-10s | %-10s%n",
+                "n", "Bubble", "Selection", "Insertion", "Merge", "Quick");
+        for (int n : SIZES) {
+            ArrayList<Incident> base = createIncidents(n, true);
+            double bubble = medianMs(() -> sortTrial(base, SortAlgorithms::bubbleSortBySeverity));
+            double selection = medianMs(() -> sortTrial(base, SortAlgorithms::selectionSortBySeverity));
+            double insertion = medianMs(() -> sortTrial(base, SortAlgorithms::insertionSortBySeverity));
+            double merge = medianMs(() -> sortTrial(base,
+                    l -> SortAlgorithms.mergeSortBySeverity(l, 0, l.size() - 1)));
+            double quick = medianMs(() -> sortTrial(base,
+                    l -> SortAlgorithms.quickSortBySeverity(l, 0, l.size() - 1)));
+
+            System.out.printf("%-6d | %-10.3f | %-10.3f | %-10.3f | %-10.3f | %-10.3f%n",
+                    n, bubble, selection, insertion, merge, quick);
+        }
+
+        System.out.println("\nTable 3: Searching by incident ID (average ns per search)");
+        System.out.printf("%-6s | %-12s | %-14s | %-14s | %-12s%n",
+                "n", "Sequential", "Iter. Binary", "Recur. Binary", "BST Search");
+        for (int n : SIZES) {
+            ArrayList<Incident> sortedById = createIncidents(n, false);
+            ArrayList<Incident> shuffled = createIncidents(n, true);
+            String[] ids = new String[n];
+            for (int i = 0; i < n; i++) ids[i] = sortedById.get(i).getIncidentId();
+
+            double seq = perSearchNs(medianMs(() -> searchTrial(sortedById, ids,
+                    SearchAlgorithms::sequentialSearchByIncidentId)), n);
+            double iter = perSearchNs(medianMs(() -> searchTrial(sortedById, ids,
+                    SearchAlgorithms::iterativeBinarySearchByIncidentId)), n);
+            double rec = perSearchNs(medianMs(() -> searchTrial(sortedById, ids,
+                    (l, id) -> SearchAlgorithms.recursiveBinarySearchByIncidentId(
+                            l, id, 0, l.size() - 1))), n);
+            double bst = perSearchNs(medianMs(() -> bstSearch(shuffled, ids)), n);
+
+            System.out.printf("%-6d | %-12.1f | %-14.1f | %-14.1f | %-12.1f%n",
+                    n, seq, iter, rec, bst);
+        }
+
+        System.out.println("\n(check value: " + sink + ")");
     }
 
-    static int[] generateRandomArray(int n) {
-        Random rand = new Random(42);
-        int[] arr = new int[n];
+    static double medianMs(Trial trial) {
+        for (int i = 0; i < WARMUP; i++) trial.run();
+        long[] results = new long[TRIALS];
+        for (int i = 0; i < TRIALS; i++) results[i] = trial.run();
+        Arrays.sort(results);
+        return results[TRIALS / 2] / 1_000_000.0;
+    }
+
+    static double perSearchNs(double totalMs, int n) {
+        return totalMs * 1_000_000.0 / n;
+    }
+
+    static ArrayList<Incident> createIncidents(int n, boolean shuffled) {
+        Random random = new Random(42);
+        ArrayList<Incident> list = new ArrayList<>();
         for (int i = 0; i < n; i++) {
-            arr[i] = rand.nextInt(100000);
+            list.add(new Incident(String.format("INC-%05d", i), "Title " + i,
+                    "Open", random.nextInt(5) + 1, "Analyst"));
         }
-        return arr;
+        if (shuffled) Collections.shuffle(list, new Random(7));
+        return list;
     }
 
-    static double timeSort(int[] original, String algorithm) {
-        int[] copy = Arrays.copyOf(original, original.length);
+    static long linkedListInsert(String[] dates, String[] events) {
+        CustomLinkedList list = new CustomLinkedList();
         long start = System.nanoTime();
-        switch (algorithm) {
-            case "bubble": bubbleSort(copy); break;
-            case "insertion": insertionSort(copy); break;
-            case "selection": selectionSort(copy); break;
-            case "merge": mergeSort(copy, 0, copy.length - 1); break;
-            case "quick": quickSort(copy, 0, copy.length - 1); break;
+        for (int i = 0; i < dates.length; i++) list.addEvent(dates[i], events[i]);
+        long end = System.nanoTime();
+        sink += list.getSize();
+        return end - start;
+    }
+
+    static long linkedListRemove(String[] dates, String[] events) {
+        CustomLinkedList list = new CustomLinkedList();
+        for (int i = 0; i < dates.length; i++) list.addEvent(dates[i], events[i]);
+        long start = System.nanoTime();
+        for (int i = events.length - 1; i >= 0; i--) {
+            if (!list.removeEvent(events[i])) throw new IllegalStateException("Remove failed");
         }
         long end = System.nanoTime();
-        return (end - start) / 1_000_000.0;
+        sink += list.getSize();
+        return end - start;
     }
 
-    static double timeSearch(int[] sortedData, int target, String algorithm) {
+    static long bstInsert(ArrayList<Incident> incidents) {
+        BinarySearchTree tree = new BinarySearchTree();
         long start = System.nanoTime();
-        if (algorithm.equals("sequential")) {
-            sequentialSearch(sortedData, target);
-        } else {
-            binarySearch(sortedData, target, 0, sortedData.length - 1);
+        for (Incident incident : incidents) tree.insert(incident);
+        long end = System.nanoTime();
+        sink += tree.getSize();
+        return end - start;
+    }
+
+    static long bstSearch(ArrayList<Incident> incidents, String[] ids) {
+        BinarySearchTree tree = new BinarySearchTree();
+        for (Incident incident : incidents) tree.insert(incident);
+        int found = 0;
+        long start = System.nanoTime();
+        for (String id : ids) {
+            if (tree.getIncident(id) != null) found++;
         }
         long end = System.nanoTime();
-        return (end - start) / 1_000_000.0;
+        if (found != ids.length) throw new IllegalStateException("BST search failed");
+        sink += found;
+        return end - start;
     }
 
-    // --- Sorting Algorithms ---
-
-    static void bubbleSort(int[] arr) {
-        for (int i = 0; i < arr.length - 1; i++) {
-            for (int j = 0; j < arr.length - 1 - i; j++) {
-                if (arr[j] > arr[j + 1]) {
-                    int temp = arr[j];
-                    arr[j] = arr[j + 1];
-                    arr[j + 1] = temp;
-                }
+    static long sortTrial(ArrayList<Incident> base, Sorter sorter) {
+        ArrayList<Incident> copy = new ArrayList<>(base);
+        long start = System.nanoTime();
+        sorter.sort(copy);
+        long end = System.nanoTime();
+        for (int i = 1; i < copy.size(); i++) {
+            if (copy.get(i - 1).getSeverity() < copy.get(i).getSeverity()) {
+                throw new IllegalStateException("List not sorted");
             }
         }
+        sink += copy.get(0).getSeverity();
+        return end - start;
     }
 
-    static void insertionSort(int[] arr) {
-        for (int i = 1; i < arr.length; i++) {
-            int key = arr[i];
-            int j = i - 1;
-            while (j >= 0 && arr[j] > key) {
-                arr[j + 1] = arr[j];
-                j--;
-            }
-            arr[j + 1] = key;
+    static long searchTrial(ArrayList<Incident> list, String[] ids, Searcher searcher) {
+        int found = 0;
+        long start = System.nanoTime();
+        for (String id : ids) {
+            if (searcher.find(list, id) >= 0) found++;
         }
-    }
-
-    static void selectionSort(int[] arr) {
-        for (int i = 0; i < arr.length - 1; i++) {
-            int minIdx = i;
-            for (int j = i + 1; j < arr.length; j++) {
-                if (arr[j] < arr[minIdx]) minIdx = j;
-            }
-            int temp = arr[i];
-            arr[i] = arr[minIdx];
-            arr[minIdx] = temp;
-        }
-    }
-
-    static void mergeSort(int[] arr, int left, int right) {
-        if (left < right) {
-            int mid = (left + right) / 2;
-            mergeSort(arr, left, mid);
-            mergeSort(arr, mid + 1, right);
-            merge(arr, left, mid, right);
-        }
-    }
-
-    static void merge(int[] arr, int left, int mid, int right) {
-        int n1 = mid - left + 1;
-        int n2 = right - mid;
-        int[] L = new int[n1];
-        int[] R = new int[n2];
-        for (int i = 0; i < n1; i++) L[i] = arr[left + i];
-        for (int j = 0; j < n2; j++) R[j] = arr[mid + 1 + j];
-
-        int i = 0, j = 0, k = left;
-        while (i < n1 && j < n2) {
-            if (L[i] <= R[j]) arr[k++] = L[i++];
-            else arr[k++] = R[j++];
-        }
-        while (i < n1) arr[k++] = L[i++];
-        while (j < n2) arr[k++] = R[j++];
-    }
-
-    static void quickSort(int[] arr, int low, int high) {
-        if (low < high) {
-            int pi = partition(arr, low, high);
-            quickSort(arr, low, pi - 1);
-            quickSort(arr, pi + 1, high);
-        }
-    }
-
-    static int partition(int[] arr, int low, int high) {
-        int pivot = arr[high];
-        int i = low - 1;
-        for (int j = low; j < high; j++) {
-            if (arr[j] < pivot) {
-                i++;
-                int temp = arr[i];
-                arr[i] = arr[j];
-                arr[j] = temp;
-            }
-        }
-        int temp = arr[i + 1];
-        arr[i + 1] = arr[high];
-        arr[high] = temp;
-        return i + 1;
-    }
-
-    // --- Searching Algorithms ---
-
-    static int sequentialSearch(int[] arr, int target) {
-        for (int i = 0; i < arr.length; i++) {
-            if (arr[i] == target) return i;
-        }
-        return -1;
-    }
-
-    static int binarySearch(int[] arr, int target, int low, int high) {
-        if (low > high) return -1;
-        int mid = (low + high) / 2;
-        if (arr[mid] == target) return mid;
-        if (arr[mid] < target) return binarySearch(arr, target, mid + 1, high);
-        return binarySearch(arr, target, low, mid - 1);
+        long end = System.nanoTime();
+        if (found != ids.length) throw new IllegalStateException("Search failed");
+        sink += found;
+        return end - start;
     }
 }
